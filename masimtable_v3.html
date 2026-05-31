@@ -9,591 +9,189 @@
 <meta name="theme-color" content="#1a1a2e">
 <title>마심표 🍶</title>
 <style>
-  :root {
-    --bg: #0f0f1a;
-    --bg2: #1a1a2e;
-    --bg3: #16213e;
-    --card: #1e1e35;
-    --card2: #252540;
-    --accent: #6c63ff;
-    --accent2: #a8a4ff;
-    --accent3: #ff6584;
-    --gold: #ffd700;
-    --green: #4ecdc4;
-    --orange: #ff9500;
-    --red: #ff453a;
-    --text: #f0f0ff;
-    --text2: #a0a0c0;
-    --text3: #6060a0;
-    --border: rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.15);
-    --radius: 16px;
-    --radius2: 12px;
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, 'Noto Sans KR', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    max-width: 480px;
-    margin: 0 auto;
-    overscroll-behavior: none;
-  }
-  .page { display: none; padding: 0 0 calc(80px + var(--safe-bottom)) 0; min-height: 100vh; }
-  .page.active { display: block; }
-
-  /* NAV */
-  .nav {
-    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 480px;
-    background: rgba(15,15,26,0.95);
-    backdrop-filter: blur(20px);
-    border-top: 1px solid var(--border2);
-    display: flex;
-    padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
-    z-index: 100;
-  }
-  .nav-btn {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    gap: 4px; padding: 6px 4px;
-    background: none; border: none; cursor: pointer;
-    color: var(--text3); font-size: 10px; font-weight: 600;
-    transition: color 0.2s;
-    letter-spacing: 0.3px;
-  }
-  .nav-btn.active { color: var(--accent2); }
-  .nav-btn svg { width: 22px; height: 22px; }
-
-  /* HEADER */
-  .header {
-    padding: 56px 20px 20px;
-    background: linear-gradient(180deg, var(--bg2) 0%, transparent 100%);
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(10px);
-  }
-  .header-top { display: flex; justify-content: space-between; align-items: center; }
-  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
-  .logo span { color: var(--accent2); }
-  .date-badge {
-    font-size: 12px; color: var(--text2);
-    background: var(--card); padding: 4px 10px;
-    border-radius: 20px; border: 1px solid var(--border);
-  }
-
-  /* QUOTE CARD */
-  .quote-card {
-    margin: 0 16px 16px;
-    background: linear-gradient(135deg, #1a1040 0%, #0d1f3c 100%);
-    border: 1px solid rgba(108,99,255,0.3);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .quote-card::before {
-    content: '"';
-    position: absolute; top: -10px; left: 12px;
-    font-size: 80px; color: rgba(108,99,255,0.2);
-    font-family: Georgia, serif; line-height: 1;
-  }
-  .quote-label {
-    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
-    color: var(--accent2); text-transform: uppercase; margin-bottom: 8px;
-  }
-  .quote-text {
-    font-size: 15px; line-height: 1.6; color: var(--text);
-    font-weight: 500; position: relative; z-index: 1;
-  }
-  .quote-loading { opacity: 0.5; }
-  .quote-refresh-btn {
-    position: absolute; top: 14px; right: 14px;
-    background: rgba(108,99,255,0.2); border: none;
-    border-radius: 8px; padding: 6px;
-    cursor: pointer; color: var(--accent2);
-    transition: background 0.2s;
-  }
-  .quote-refresh-btn:active { background: rgba(108,99,255,0.4); }
-  .quote-spinner {
-    display: inline-block; width: 14px; height: 14px;
-    border: 2px solid rgba(108,99,255,0.3);
-    border-top-color: var(--accent2);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* TODAY STATUS */
-  .section { padding: 0 16px; margin-bottom: 16px; }
-  .section-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
-    color: var(--text3); text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .today-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .today-hero {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    margin-bottom: 16px;
-  }
-  .today-amount-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-  .today-amount-val {
-    font-size: 36px; font-weight: 800; line-height: 1;
-    color: var(--text);
-  }
-  .today-amount-unit { font-size: 14px; font-weight: 400; color: var(--text2); margin-left: 4px; }
-  .bac-display {
-    text-align: right;
-  }
-  .bac-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-  .bac-val { font-size: 28px; font-weight: 800; }
-  .bac-unit { font-size: 12px; color: var(--text2); }
-  .bac-safe { color: var(--green); }
-  .bac-warn { color: var(--orange); }
-  .bac-danger { color: var(--red); }
-
-  /* PROGRESS */
-  .progress-bar {
-    width: 100%; height: 10px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 5px; overflow: hidden;
-    margin: 12px 0 8px;
-  }
-  .progress-fill {
-    height: 100%; border-radius: 5px;
-    transition: width 0.5s ease, background-color 0.3s;
-  }
-  .progress-safe { background: linear-gradient(90deg, var(--green), #6bffb8); }
-  .progress-warn { background: linear-gradient(90deg, var(--orange), #ffcc00); }
-  .progress-danger { background: linear-gradient(90deg, var(--red), #ff9999); }
-  .progress-labels {
-    display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--text3);
-  }
-
-  /* STATUS GRID */
-  .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .status-item {
-    background: rgba(255,255,255,0.04);
-    border-radius: var(--radius2);
-    padding: 12px 14px;
-  }
-  .status-item-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-  .status-item-val { font-size: 16px; font-weight: 700; color: var(--text); }
-
-  /* MONTHLY TARGET */
-  .monthly-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .monthly-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px;
-  }
-  .monthly-title { font-size: 16px; font-weight: 700; }
-  .monthly-edit-btn {
-    font-size: 12px; color: var(--accent2);
-    background: rgba(108,99,255,0.15); border: none;
-    border-radius: 8px; padding: 5px 12px;
-    cursor: pointer;
-  }
-  .monthly-stats {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px; margin-bottom: 16px;
-  }
-  .monthly-stat {
-    text-align: center;
-  }
-  .monthly-stat-val { font-size: 22px; font-weight: 800; }
-  .monthly-stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
-  .monthly-stat-val.ok { color: var(--green); }
-  .monthly-stat-val.warn { color: var(--orange); }
-  .monthly-stat-val.over { color: var(--red); }
-
-  .days-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px; margin-top: 14px;
-  }
-  .day-dot {
-    aspect-ratio: 1;
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 9px; font-weight: 600;
-    cursor: default;
-  }
-  .day-dot.empty { background: transparent; }
-  .day-dot.none { background: rgba(255,255,255,0.05); color: var(--text3); }
-  .day-dot.light { background: rgba(78,205,196,0.25); color: var(--green); }
-  .day-dot.moderate { background: rgba(255,149,0,0.25); color: var(--orange); }
-  .day-dot.heavy { background: rgba(255,69,58,0.25); color: var(--red); }
-  .day-dot.today {
-    border: 2px solid var(--accent2);
-    background: rgba(108,99,255,0.2);
-    color: var(--accent2);
-  }
-  .days-legend {
-    display: flex; gap: 12px; margin-top: 10px;
-    flex-wrap: wrap;
-  }
-  .legend-item {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 11px; color: var(--text2);
-  }
-  .legend-dot {
-    width: 8px; height: 8px; border-radius: 2px;
-  }
-
-  /* WEEKLY BAR CHART */
-  .weekly-bars {
-    display: flex; align-items: flex-end; gap: 6px;
-    height: 80px; padding-top: 8px;
-  }
-  .weekly-bar-wrap {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; gap: 4px;
-  }
-  .weekly-bar {
-    width: 100%; border-radius: 4px 4px 0 0;
-    min-height: 4px;
-    transition: height 0.4s ease;
-  }
-  .weekly-bar-label { font-size: 10px; color: var(--text3); }
-
-  /* FORM */
-  .form-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .form-row { margin-bottom: 16px; }
-  .form-label {
-    font-size: 12px; font-weight: 600; color: var(--text2);
-    margin-bottom: 8px; display: block;
-    letter-spacing: 0.3px;
-  }
-  .form-input {
-    width: 100%; background: rgba(255,255,255,0.06);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius2);
-    padding: 12px 14px; font-size: 15px;
-    color: var(--text); outline: none;
-    transition: border-color 0.2s;
-  }
-  .form-input:focus { border-color: var(--accent); }
-  .form-input option { background: var(--bg2); }
-  .drink-types {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .drink-type-btn {
-    padding: 10px 8px; border-radius: var(--radius2);
-    border: 1px solid var(--border2);
-    background: transparent; cursor: pointer;
-    color: var(--text2); font-size: 13px; font-weight: 600;
-    transition: all 0.15s; text-align: center;
-  }
-  .drink-type-btn.active {
-    background: rgba(108,99,255,0.2);
-    border-color: var(--accent);
-    color: var(--accent2);
-  }
-  .qty-row {
-    display: flex; align-items: center; gap: 14px;
-  }
-  .qty-btn {
-    width: 40px; height: 40px; border-radius: 12px;
-    border: 1px solid var(--border2); background: var(--card2);
-    color: var(--text); font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s;
-  }
-  .qty-btn:active { background: var(--accent); border-color: var(--accent); }
-  .qty-display {
-    font-size: 24px; font-weight: 800; min-width: 48px;
-    text-align: center;
-  }
-  .qty-unit { font-size: 13px; color: var(--text2); }
-  .cond-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .cond-btn {
-    padding: 8px 14px; border-radius: 20px;
-    border: 1px solid var(--border2); background: transparent;
-    cursor: pointer; color: var(--text2); font-size: 13px;
-    transition: all 0.15s;
-  }
-  .cond-btn.active {
-    background: rgba(108,99,255,0.2);
-    border-color: var(--accent); color: var(--accent2);
-  }
-  .submit-btn {
-    width: 100%; padding: 16px;
-    border-radius: var(--radius);
-    border: none; cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), #9c88ff);
-    color: white; font-size: 16px; font-weight: 700;
-    letter-spacing: 0.3px;
-    transition: transform 0.15s, opacity 0.15s;
-    margin-top: 4px;
-  }
-  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
-
-  /* AI PHOTO */
-  .ai-photo-section {
-    background: var(--card2); border-radius: var(--radius2);
-    padding: 16px; margin-bottom: 16px;
-    border: 1px solid var(--border);
-  }
-  .ai-photo-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 10px; }
-  .photo-btn {
-    width: 100%; padding: 12px;
-    border-radius: var(--radius2); border: 1px dashed var(--border2);
-    background: transparent; cursor: pointer;
-    color: var(--text2); font-size: 13px;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .api-key-input {
-    width: 100%; margin-top: 10px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; font-size: 13px;
-    color: var(--text); outline: none;
-  }
-
-  /* RECORD LIST */
-  .record-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius2);
-    padding: 14px 16px;
-    margin-bottom: 8px;
-    display: flex;
-  }
-  .record-drink { font-size: 15px; font-weight: 700; }
-  .record-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
-  .record-bac {
-    font-size: 18px; font-weight: 800;
-  }
-  .delete-btn {
-    background: none; border: none; cursor: pointer;
-    color: var(--text3); padding: 4px 8px;
-    font-size: 18px;
-    transition: color 0.15s;
-  }
-  .delete-btn:active { color: var(--red); }
-
-  /* HISTORY */
-  .hist-month-group { margin-bottom: 20px; }
-  .hist-month-title {
-    font-size: 13px; font-weight: 700; color: var(--text2);
-    letter-spacing: 0.5px; margin-bottom: 10px;
-  }
-  .hist-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius2);
-    padding: 12px 16px; margin-bottom: 8px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .hist-date { font-size: 13px; color: var(--text2); }
-  .hist-drink { font-size: 14px; font-weight: 600; }
-  .hist-bac { font-size: 14px; font-weight: 700; color: var(--accent2); }
-
-  /* SETTINGS */
-  .settings-section { margin-bottom: 20px; }
-  .settings-section-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
-    color: var(--text3); text-transform: uppercase;
-    margin-bottom: 10px; padding: 0 16px;
-  }
-  .settings-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); overflow: hidden;
-  }
-  .settings-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 18px; border-bottom: 1px solid var(--border);
-  }
-  .settings-row:last-child { border-bottom: none; }
-  .settings-row-label { font-size: 15px; color: var(--text); }
-  .settings-row-val { font-size: 15px; color: var(--accent2); font-weight: 600; }
-  .settings-input {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid var(--border2); border-radius: 10px;
-    padding: 8px 12px; font-size: 15px;
-    color: var(--text); outline: none; text-align: right;
-    width: 100px;
-  }
-  .settings-select {
-    background: var(--card2); border: 1px solid var(--border2);
-    border-radius: 10px; padding: 8px 12px;
-    font-size: 15px; color: var(--text); outline: none;
-  }
-  .save-settings-btn {
-    width: calc(100% - 32px); margin: 0 16px 16px;
-    padding: 14px; border-radius: var(--radius);
-    border: none; cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), #9c88ff);
-    color: white; font-size: 15px; font-weight: 700;
-  }
-
-  /* MONTHLY GOAL PAGE */
-  .goal-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 20px;
-  }
-  .goal-hero {
-    text-align: center; padding: 24px 0 20px;
-  }
-  .goal-ring-wrap { position: relative; width: 140px; height: 140px; margin: 0 auto 16px; }
-  .goal-ring-wrap svg { transform: rotate(-90deg); }
-  .goal-ring-center {
-    position: absolute; top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-  }
-  .goal-ring-pct { font-size: 28px; font-weight: 800; }
-  .goal-ring-label { font-size: 11px; color: var(--text2); }
-  .goal-summary {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px; margin: 16px 0;
-  }
-  .goal-stat {
-    text-align: center; padding: 12px 8px;
-    background: rgba(255,255,255,0.04);
-    border-radius: var(--radius2);
-  }
-  .goal-stat-num { font-size: 20px; font-weight: 800; }
-  .goal-stat-label { font-size: 10px; color: var(--text2); margin-top: 2px; }
-
-  .goal-set-section { margin-top: 16px; }
-  .goal-set-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
-  .goal-type-tabs {
-    display: flex; gap: 8px; margin-bottom: 14px;
-  }
-  .goal-tab {
-    flex: 1; padding: 10px;
-    border-radius: var(--radius2); border: 1px solid var(--border2);
-    background: transparent; cursor: pointer;
-    color: var(--text2); font-size: 13px; font-weight: 600;
-    transition: all 0.15s; text-align: center;
-  }
-  .goal-tab.active {
-    background: rgba(108,99,255,0.2);
-    border-color: var(--accent); color: var(--accent2);
-  }
-  .goal-input-row {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
-  }
-  .goal-input {
-    flex: 1; padding: 12px 14px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid var(--border2); border-radius: var(--radius2);
-    font-size: 20px; font-weight: 700; color: var(--text); outline: none;
-    text-align: center;
-  }
-  .goal-save-btn {
-    width: 100%; padding: 14px; border-radius: var(--radius);
-    border: none; cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), #9c88ff);
-    color: white; font-size: 15px; font-weight: 700;
-  }
-
-  /* STATUS MESSAGE */
-  .status-msg {
-    padding: 12px 16px;
-    border-radius: var(--radius2);
-    font-size: 14px; font-weight: 500;
-    margin-bottom: 14px;
-    border-left: 3px solid;
-  }
-  .status-msg.info { background: rgba(108,99,255,0.12); border-color: var(--accent); color: var(--accent2); }
-  .status-msg.warn { background: rgba(255,149,0,0.12); border-color: var(--orange); color: var(--orange); }
-  .status-msg.good { background: rgba(78,205,196,0.12); border-color: var(--green); color: var(--green); }
-  .status-msg.bad { background: rgba(255,69,58,0.12); border-color: var(--red); color: var(--red); }
-
-  /* TOAST */
-  .toast {
-    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
-    background: var(--card2); border: 1px solid var(--border2);
-    border-radius: 20px; padding: 10px 20px;
-    font-size: 14px; font-weight: 600; color: var(--text);
-    opacity: 0; transition: opacity 0.3s;
-    z-index: 200; white-space: nowrap;
-    max-width: 90%;
-  }
-  .toast.show { opacity: 1; }
-
-  /* DRINK ROW (혼합음주) */
-  .drink-row {
-    display: flex; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.04);
-    border-radius: var(--radius2); padding: 10px 12px;
-    margin-bottom: 8px;
-    border: 1px solid var(--border);
-  }
-  .drink-row-select {
-    flex: 1; background: var(--card2);
-    border: 1px solid var(--border2); border-radius: 8px;
-    padding: 8px 10px; font-size: 14px; font-weight: 600;
-    color: var(--text); outline: none;
-    -webkit-appearance: none;
-  }
-  .drink-row-qty {
-    display: flex; align-items: center; gap: 6px;
-  }
-  .drink-row-btn {
-    width: 32px; height: 32px; border-radius: 8px;
-    border: 1px solid var(--border2); background: var(--card2);
-    color: var(--text); font-size: 18px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .drink-row-btn:active { background: var(--accent); }
-  .drink-row-num {
-    font-size: 18px; font-weight: 800;
-    min-width: 36px; text-align: center;
-  }
-  .drink-row-unit { font-size: 12px; color: var(--text2); min-width: 18px; }
-  .drink-row-delete {
-    background: none; border: none; cursor: pointer;
-    color: var(--text3); font-size: 20px; padding: 0 2px;
-    flex-shrink: 0; line-height: 1;
-  }
-  .drink-row-delete:active { color: var(--red); }
-  .drink-add-btn {
-    width: 100%; padding: 11px;
-    border-radius: var(--radius2); border: 1px dashed var(--border2);
-    background: transparent; cursor: pointer;
-    color: var(--text2); font-size: 13px; font-weight: 600;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: border-color 0.15s, color 0.15s;
-    margin-top: 2px;
-  }
-  .drink-add-btn:active { color: var(--accent2); border-color: var(--accent); }
-
-  /* MISC */
-  .empty-msg {
-    text-align: center; padding: 32px;
-    color: var(--text3); font-size: 14px;
-  }
-  .nav-dot {
-    width: 4px; height: 4px; border-radius: 50%;
-    background: var(--accent2); margin-top: 2px;
-  }
+:root{--bg:#0f0f1a;--bg2:#1a1a2e;--bg3:#16213e;--card:#1e1e35;--card2:#252540;--accent:#6c63ff;--accent2:#a8a4ff;--accent3:#ff6584;--gold:#ffd700;--green:#4ecdc4;--orange:#ff9500;--red:#ff453a;--text:#f0f0ff;--text2:#a0a0c0;--text3:#6060a0;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--radius:16px;--radius2:12px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;overscroll-behavior:none}
+.page{display:none;padding:0 0 calc(80px + var(--safe-bottom)) 0;min-height:100vh}
+.page.active{display:block}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(15,15,26,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border2);display:flex;padding:8px 0 calc(8px + var(--safe-bottom)) 0;z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:10px;font-weight:600;transition:color 0.2s;letter-spacing:.3px}
+.nav-btn.active{color:var(--accent2)}
+.nav-btn svg{width:22px;height:22px}
+.header{padding:56px 20px 20px;background:linear-gradient(180deg,var(--bg2) 0%,transparent 100%);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.logo span{color:var(--accent2)}
+.date-badge{font-size:12px;color:var(--text2);background:var(--card);padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+.quote-card{margin:0 16px 16px;background:linear-gradient(135deg,#1a1040 0%,#0d1f3c 100%);border:1px solid rgba(108,99,255,0.3);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.quote-card::before{content:'"';position:absolute;top:-10px;left:12px;font-size:80px;color:rgba(108,99,255,0.2);font-family:Georgia,serif;line-height:1}
+.quote-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent2);text-transform:uppercase;margin-bottom:8px}
+.quote-text{font-size:15px;line-height:1.6;color:var(--text);font-weight:500;position:relative;z-index:1}
+.quote-refresh-btn{position:absolute;top:14px;right:14px;background:rgba(108,99,255,0.2);border:none;border-radius:8px;padding:6px;cursor:pointer;color:var(--accent2)}
+.quote-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(108,99,255,0.3);border-top-color:var(--accent2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section{padding:0 16px;margin-bottom:16px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.today-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.today-hero{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.today-amount-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.today-amount-val{font-size:36px;font-weight:800;line-height:1;color:var(--text)}
+.today-amount-unit{font-size:14px;font-weight:400;color:var(--text2);margin-left:4px}
+.bac-display{text-align:right}
+.bac-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.bac-val{font-size:28px;font-weight:800}
+.bac-unit{font-size:12px;color:var(--text2)}
+.bac-safe{color:var(--green)}.bac-warn{color:var(--orange)}.bac-danger{color:var(--red)}
+.progress-bar{width:100%;height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;margin:12px 0 8px}
+.progress-fill{height:100%;border-radius:5px;transition:width .5s ease,background-color .3s}
+.progress-safe{background:linear-gradient(90deg,var(--green),#6bffb8)}
+.progress-warn{background:linear-gradient(90deg,var(--orange),#ffcc00)}
+.progress-danger{background:linear-gradient(90deg,var(--red),#ff9999)}
+.progress-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3)}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.status-item{background:rgba(255,255,255,0.04);border-radius:var(--radius2);padding:12px 14px}
+.status-item-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.status-item-val{font-size:16px;font-weight:700;color:var(--text)}
+.monthly-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.monthly-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.monthly-title{font-size:16px;font-weight:700}
+.monthly-edit-btn{font-size:12px;color:var(--accent2);background:rgba(108,99,255,0.15);border:none;border-radius:8px;padding:5px 12px;cursor:pointer}
+.monthly-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.monthly-stat{text-align:center}
+.monthly-stat-val{font-size:22px;font-weight:800}
+.monthly-stat-label{font-size:11px;color:var(--text2);margin-top:2px}
+.monthly-stat-val.ok{color:var(--green)}.monthly-stat-val.warn{color:var(--orange)}.monthly-stat-val.over{color:var(--red)}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.day-dot{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.day-dot.empty{background:transparent}.day-dot.none{background:rgba(255,255,255,0.05);color:var(--text3)}
+.day-dot.light{background:rgba(78,205,196,0.25);color:var(--green)}
+.day-dot.moderate{background:rgba(255,149,0,0.25);color:var(--orange)}
+.day-dot.heavy{background:rgba(255,69,58,0.25);color:var(--red)}
+.day-dot.today{border:2px solid var(--accent2);background:rgba(108,99,255,0.2);color:var(--accent2)}
+.days-legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+.weekly-bars{display:flex;align-items:flex-end;gap:6px;height:80px;padding-top:8px}
+.weekly-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.weekly-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .4s ease}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.form-row{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;display:block;letter-spacing:.3px}
+.qty-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.qty-btn:active{background:var(--accent);border-color:var(--accent)}
+.qty-display{font-size:24px;font-weight:800;min-width:48px;text-align:center}
+.qty-unit{font-size:13px;color:var(--text2)}
+.cond-row{display:flex;gap:8px;flex-wrap:wrap}
+.cond-btn{padding:8px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-size:13px;transition:all .15s}
+.cond-btn.active{background:rgba(108,99,255,0.2);border-color:var(--accent);color:var(--accent2)}
+.submit-btn{width:100%;padding:16px;border-radius:var(--radius);border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),#9c88ff);color:white;font-size:16px;font-weight:700;letter-spacing:.3px;transition:transform .15s,opacity .15s;margin-top:4px}
+.submit-btn:active{transform:scale(.98);opacity:.9}
+.api-key-input{width:100%;margin-top:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);outline:none}
+.record-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:8px;display:flex}
+.record-drink{font-size:15px;font-weight:700}
+.record-meta{font-size:12px;color:var(--text2);margin-top:2px}
+.delete-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px 8px;font-size:18px;transition:color .15s}
+.delete-btn:active{color:var(--red)}
+.hist-month-group{margin-bottom:20px}
+.hist-month-title{font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.5px;margin-bottom:10px}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hist-date{font-size:13px;color:var(--text2)}
+.hist-drink{font-size:14px;font-weight:600}
+.hist-bac{font-size:14px;font-weight:700;color:var(--accent2)}
+.settings-section{margin-bottom:20px}
+.settings-section-title{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px;padding:0 16px}
+.settings-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-row-label{font-size:15px;color:var(--text)}
+.settings-input{background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--text);outline:none;text-align:right;width:100px}
+.settings-select{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--text);outline:none}
+.save-settings-btn{width:calc(100% - 32px);margin:0 16px 16px;padding:14px;border-radius:var(--radius);border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),#9c88ff);color:white;font-size:15px;font-weight:700}
+.goal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.goal-hero{text-align:center;padding:24px 0 20px}
+.goal-ring-wrap{position:relative;width:140px;height:140px;margin:0 auto 16px}
+.goal-ring-wrap svg{transform:rotate(-90deg)}
+.goal-ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.goal-ring-pct{font-size:28px;font-weight:800}
+.goal-ring-label{font-size:11px;color:var(--text2)}
+.goal-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.goal-stat{text-align:center;padding:12px 8px;background:rgba(255,255,255,0.04);border-radius:var(--radius2)}
+.goal-stat-num{font-size:20px;font-weight:800}
+.goal-stat-label{font-size:10px;color:var(--text2);margin-top:2px}
+.goal-type-tabs{display:flex;gap:8px;margin-bottom:14px}
+.goal-tab{flex:1;padding:10px;border-radius:var(--radius2);border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;transition:all .15s;text-align:center}
+.goal-tab.active{background:rgba(108,99,255,0.2);border-color:var(--accent);color:var(--accent2)}
+.goal-input{flex:1;padding:12px 14px;background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:var(--radius2);font-size:20px;font-weight:700;color:var(--text);outline:none;text-align:center}
+.goal-input-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.goal-save-btn{width:100%;padding:14px;border-radius:var(--radius);border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),#9c88ff);color:white;font-size:15px;font-weight:700}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:10px 20px;font-size:14px;font-weight:600;color:var(--text);opacity:0;transition:opacity .3s;z-index:200;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1}
+.drink-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border-radius:var(--radius2);padding:10px 12px;margin-bottom:8px;border:1px solid var(--border)}
+.drink-row-select{flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;color:var(--text);outline:none;-webkit-appearance:none}
+.drink-row-qty{display:flex;align-items:center;gap:6px}
+.drink-row-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.drink-row-btn:active{background:var(--accent)}
+.drink-row-num{font-size:18px;font-weight:800;min-width:36px;text-align:center}
+.drink-row-unit{font-size:12px;color:var(--text2);min-width:18px}
+.drink-row-delete{background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;padding:0 2px;flex-shrink:0;line-height:1}
+.drink-row-delete:active{color:var(--red)}
+.drink-add-btn{width:100%;padding:11px;border-radius:var(--radius2);border:1px dashed var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:border-color .15s,color .15s;margin-top:2px}
+.drink-add-btn:active{color:var(--accent2);border-color:var(--accent)}
+.empty-msg{text-align:center;padding:32px;color:var(--text3);font-size:14px}
+/* n차 차수 스타일 */
+.round-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:12px;margin-bottom:8px}
+.round-badge{font-size:14px;font-weight:800;color:var(--accent2);min-width:30px}
+/* 차수 카드(인원+술목록 통합) */
+.round-card{background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.22);border-radius:14px;padding:14px;margin-bottom:12px}
+.round-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.round-card-people{display:flex;align-items:center;gap:6px;margin-left:auto}
+.round-soju-tag{font-size:11px;color:var(--accent2);background:rgba(108,99,255,0.15);padding:3px 8px;border-radius:10px;font-weight:700;margin-top:8px;display:inline-block}
+.round-drink-add{width:100%;padding:9px;border-radius:10px;border:1px dashed var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.round-drink-add:active{color:var(--accent2);border-color:var(--accent)}
+.cal-nav-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:active{background:var(--accent)}
+.cal-nav-btn:disabled{opacity:.3;cursor:default}
+/* ── 실시간 케어 카드 ── */
+.care-card{border-radius:var(--radius);padding:16px 18px;margin-bottom:0;border:1px solid;position:relative;overflow:hidden}
+.care-card.safe{background:rgba(78,205,196,0.08);border-color:rgba(78,205,196,0.3)}
+.care-card.warn{background:rgba(255,149,0,0.1);border-color:rgba(255,149,0,0.35)}
+.care-card.danger{background:rgba(255,69,58,0.1);border-color:rgba(255,69,58,0.4)}
+.care-title{font-size:14px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.care-msg{font-size:13px;color:var(--text2);line-height:1.6}
+.care-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.care-btn{flex:1;min-width:120px;padding:11px;border-radius:12px;border:none;cursor:pointer;font-size:13px;font-weight:700;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.care-btn.primary{background:linear-gradient(135deg,var(--red),#ff7a6e);color:#fff}
+.care-btn.secondary{background:rgba(255,255,255,0.08);color:var(--text);border:1px solid var(--border2)}
+.water-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(108,99,255,0.15);color:var(--accent2);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px}
+/* ── 숙취 예측 ── */
+.hangover-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.hangover-meter{height:10px;border-radius:5px;background:rgba(255,255,255,0.06);overflow:hidden;margin:8px 0}
+.hangover-fill{height:100%;border-radius:5px;transition:width .5s ease,background .3s}
+/* ── 모닝 체크인 ── */
+.morning-card{background:linear-gradient(135deg,#2a1a40 0%,#1a2540 100%);border:1px solid rgba(168,164,255,0.3);border-radius:var(--radius);padding:18px 20px}
+.morning-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.morning-opt{padding:12px 8px;border-radius:12px;border:1px solid var(--border2);background:rgba(255,255,255,0.04);cursor:pointer;font-size:13px;font-weight:700;text-align:center;color:var(--text);transition:all .15s}
+.morning-opt:active{transform:scale(.97);border-color:var(--accent)}
+/* ── 건강 인사이트 ── */
+.insight-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.insight-hero{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.insight-trend-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.insight-headline{font-size:16px;font-weight:800;line-height:1.4}
+.insight-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.insight-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.insight-row-label{font-size:13px;color:var(--text2)}
+.insight-row-val{font-size:14px;font-weight:700}
+.toggle-switch{position:relative;width:46px;height:26px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,0.15);border-radius:26px;transition:.3s}
+.toggle-slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle-switch input:checked+.toggle-slider{background:var(--accent)}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(20px)}
 </style>
 </head>
 <body>
 
-<!-- HOME PAGE -->
+<!-- HOME -->
 <div class="page active" id="page-home">
   <div class="header">
     <div class="header-top">
@@ -601,113 +199,110 @@
       <div class="date-badge" id="today-date-badge"></div>
     </div>
   </div>
+  <!-- 목표 알림 배너 -->
+  <div class="section" id="goal-alert-section" style="display:none">
+    <div id="goal-alert-banner"></div>
+  </div>
 
-  <!-- 오늘의 동기부여 문구 -->
-  <div class="section">
-    <div class="section-title">오늘의 한마디</div>
-    <div class="quote-card" id="quote-card">
-      <div class="quote-label">자기계발</div>
-      <button class="quote-refresh-btn" onclick="loadQuote()" aria-label="새로고침">
-        <svg id="quote-spin-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-      </button>
-      <div class="quote-text" id="quote-text">
-        <span class="quote-spinner"></span>
+  <!-- 모닝 컨디션 체크인 -->
+  <div class="section" id="morning-checkin-section" style="display:none">
+    <div class="morning-card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:4px">☀️ 어제 술자리 어떠셨어요?</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5" id="morning-checkin-sub">오늘 아침 컨디션을 알려주면, 숙취 예측이 점점 정확해져요.</div>
+      <div class="morning-opts">
+        <button class="morning-opt" onclick="logMorning('개운')">😄 개운해요</button>
+        <button class="morning-opt" onclick="logMorning('보통')">🙂 보통이에요</button>
+        <button class="morning-opt" onclick="logMorning('약간숙취')">😪 약간 숙취</button>
+        <button class="morning-opt" onclick="logMorning('심한숙취')">🤢 심한 숙취</button>
       </div>
     </div>
   </div>
 
-  <!-- 오늘의 주량 현황 -->
+  <!-- 실시간 케어 -->
+  <div class="section" id="care-section" style="display:none">
+    <div id="care-card-wrap"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">오늘의 한마디</div>
+    <div class="quote-card" id="quote-card">
+      <div class="quote-label">자기계발</div>
+      <button class="quote-refresh-btn" onclick="loadQuote()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+      <div class="quote-text" id="quote-text"><span class="quote-spinner"></span></div>
+    </div>
+  </div>
   <div class="section">
     <div class="section-title">오늘의 주량</div>
     <div class="today-card">
       <div class="today-hero">
         <div>
           <div class="today-amount-label">마신 양</div>
-          <div>
-            <span class="today-amount-val" id="home-today-amount">0</span>
-            <span class="today-amount-unit" id="home-today-unit">병</span>
-          </div>
-          <div style="font-size:12px;color:var(--text2);margin-top:4px;" id="home-limit-pct">주량의 0%</div>
+          <div><span class="today-amount-val" id="home-today-amount">0</span><span class="today-amount-unit">병(소주환산)</span></div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px" id="home-limit-pct">주량의 0%</div>
         </div>
         <div class="bac-display">
           <div class="bac-label">혈중알코올농도</div>
-          <div>
-            <span class="bac-val bac-safe" id="home-bac">0.000</span>
-            <span class="bac-unit">%</span>
-          </div>
-          <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="home-bac-status">안전</div>
+          <div><span class="bac-val bac-safe" id="home-bac">0.000</span><span class="bac-unit">%</span></div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px" id="home-bac-status">안전</div>
         </div>
       </div>
-      <div class="progress-bar">
-        <div class="progress-fill progress-safe" id="home-progress" style="width:0%"></div>
-      </div>
-      <div class="progress-labels">
-        <span>0</span>
-        <span id="home-limit-label">목표 없음</span>
-        <span id="home-max-label">주량</span>
-      </div>
+      <div class="progress-bar"><div class="progress-fill progress-safe" id="home-progress" style="width:0%"></div></div>
+      <div class="progress-labels"><span>0</span><span id="home-limit-label">목표 없음</span><span id="home-max-label">주량</span></div>
       <div class="status-grid">
-        <div class="status-item">
-          <div class="status-item-label">컨디션</div>
-          <div class="status-item-val" id="home-condition">최상 💪</div>
+        <div class="status-item"><div class="status-item-label">컨디션</div><div class="status-item-val" id="home-condition">최상 💪</div></div>
+        <div class="status-item"><div class="status-item-label">운전 가능까지</div><div class="status-item-val" id="home-drive-time">—</div></div>
+        <div class="status-item"><div class="status-item-label">함께 마신 인원</div><div class="status-item-val" id="home-people" style="font-size:12px;line-height:1.5">1명</div></div>
+        <div class="status-item"><div class="status-item-label">이번 달 목표</div><div class="status-item-val" id="home-monthly-pct">—</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">📅 월별 현황 (캘린더)</div>
+    <div class="monthly-card">
+      <div class="monthly-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="cal-nav-btn" id="cal-prev" onclick="changeCalMonth(-1)">‹</button>
+          <div class="monthly-title" id="monthly-month-title" style="min-width:90px;text-align:center">—</div>
+          <button class="cal-nav-btn" id="cal-next" onclick="changeCalMonth(1)">›</button>
         </div>
-        <div class="status-item">
-          <div class="status-item-label">운전 가능까지</div>
-          <div class="status-item-val" id="home-drive-time">—</div>
-        </div>
-        <div class="status-item">
-          <div class="status-item-label">함께 마신 인원</div>
-          <div class="status-item-val" id="home-people">1명</div>
-        </div>
-        <div class="status-item">
-          <div class="status-item-label">이번 달 목표</div>
-          <div class="status-item-val" id="home-monthly-pct">—</div>
-        </div>
+        <button class="monthly-edit-btn" onclick="goPage('page-goal')">목표 설정 →</button>
+      </div>
+      <div class="monthly-stats">
+        <div class="monthly-stat"><div class="monthly-stat-val ok" id="ms-used">0</div><div class="monthly-stat-label">마심 (병)</div></div>
+        <div class="monthly-stat"><div class="monthly-stat-val" id="ms-left">—</div><div class="monthly-stat-label">남은 (병)</div></div>
+        <div class="monthly-stat"><div class="monthly-stat-val" id="ms-days">0</div><div class="monthly-stat-label">음주일수</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill progress-safe" id="monthly-progress-bar" style="width:0%"></div></div>
+      <div class="progress-labels"><span>0병</span><span id="monthly-goal-label">목표 없음</span></div>
+      <div class="days-grid" id="monthly-days-grid"></div>
+      <div class="days-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.05)"></div>없음</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(78,205,196,0.35)"></div>적음</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,149,0,0.35)"></div>보통</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,69,58,0.35)"></div>많음</div>
       </div>
     </div>
   </div>
 
-  <!-- 이번 달 월간 요약 -->
+  <!-- 건강 인사이트 -->
   <div class="section">
-    <div class="section-title">이번 달 현황</div>
-    <div class="monthly-card">
-      <div class="monthly-header">
-        <div class="monthly-title" id="monthly-month-title">—</div>
-        <button class="monthly-edit-btn" onclick="goPage('page-goal')">목표 설정 →</button>
-      </div>
-      <div class="monthly-stats">
-        <div class="monthly-stat">
-          <div class="monthly-stat-val ok" id="ms-used">0</div>
-          <div class="monthly-stat-label">마심 (병)</div>
-        </div>
-        <div class="monthly-stat">
-          <div class="monthly-stat-val" id="ms-left">—</div>
-          <div class="monthly-stat-label">남은 (병)</div>
-        </div>
-        <div class="monthly-stat">
-          <div class="monthly-stat-val" id="ms-days">0</div>
-          <div class="monthly-stat-label">음주일수</div>
+    <div class="section-title">📊 나의 음주 인사이트</div>
+    <div class="insight-card" id="insight-card">
+      <div class="insight-hero">
+        <div class="insight-trend-icon" id="insight-icon" style="background:rgba(108,99,255,0.15)">📈</div>
+        <div>
+          <div class="insight-headline" id="insight-headline">데이터가 쌓이면 분석을 보여드려요</div>
+          <div class="insight-sub" id="insight-sub">며칠만 기록해보세요</div>
         </div>
       </div>
-      <div class="progress-bar">
-        <div class="progress-fill progress-safe" id="monthly-progress-bar" style="width:0%"></div>
-      </div>
-      <div class="progress-labels">
-        <span>0병</span>
-        <span id="monthly-goal-label">목표 없음</span>
-      </div>
-      <div class="days-grid" id="monthly-days-grid"></div>
-      <div class="days-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.05)"></div> 없음</div>
-        <div class="legend-item"><div class="legend-dot" style="background:rgba(78,205,196,0.35)"></div> 적음</div>
-        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,149,0,0.35)"></div> 보통</div>
-        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,69,58,0.35)"></div> 많음</div>
-      </div>
+      <div id="insight-rows"></div>
     </div>
   </div>
 </div>
 
-<!-- RECORD PAGE -->
+<!-- RECORD -->
 <div class="page" id="page-record">
   <div class="header">
     <div class="header-top">
@@ -715,52 +310,25 @@
       <div class="date-badge" id="record-date-badge"></div>
     </div>
   </div>
-
-  <!-- AI 사진 인식 -->
   <div class="section">
     <div class="section-title">📸 AI 술상 사진 인식</div>
     <div class="form-card" style="padding:16px">
-      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5">
-        술자리 사진을 찍으면 AI가 술병/캔 종류와 수량을 자동 인식해요.
-      </div>
-
-      <!-- 카메라 / 갤러리 분리 버튼 -->
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5">술자리 사진을 찍으면 AI가 술병/캔 종류와 수량을 자동 인식해요.</div>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <input type="file" id="photo-camera" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
         <input type="file" id="photo-gallery" accept="image/*" style="display:none" onchange="handlePhoto(event)">
-        <button onclick="document.getElementById('photo-camera').click()"
-          style="flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--border2);
-                 background:rgba(108,99,255,0.12);color:var(--accent2);font-size:13px;font-weight:700;
-                 cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          📷 카메라
-        </button>
-        <button onclick="document.getElementById('photo-gallery').click()"
-          style="flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--border2);
-                 background:rgba(255,255,255,0.05);color:var(--text2);font-size:13px;font-weight:700;
-                 cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          🖼️ 갤러리
-        </button>
+        <button onclick="document.getElementById('photo-camera').click()" style="flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--border2);background:rgba(108,99,255,0.12);color:var(--accent2);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">📷 카메라</button>
+        <button onclick="document.getElementById('photo-gallery').click()" style="flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--border2);background:rgba(255,255,255,0.05);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">🖼️ 갤러리</button>
       </div>
-
       <div style="background:rgba(255,149,0,0.08);border:1px solid rgba(255,149,0,0.2);border-radius:10px;padding:10px 12px;margin-bottom:10px">
         <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:4px">🔑 API 키 필요</div>
-        <div style="font-size:11px;color:var(--text3);line-height:1.5">
-          claude.ai → 우측 상단 프로필 → API Keys에서 발급 후 입력하면 사진 인식이 활성화돼요.
-        </div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.5">console.anthropic.com에서 발급 후 입력하면 사진 인식이 활성화돼요.</div>
       </div>
-      <input class="api-key-input" type="password" id="api-key-input" placeholder="sk-ant-... (Claude API Key)" autocomplete="off">
-
-      <!-- 사진 미리보기 -->
-      <div id="photo-preview-img" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden">
+      <input class="api-key-input" type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off">
+      <div id="photo-preview-img" style="display:none;margin-top:10px">
         <img id="photo-img" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px">
-        <div id="photo-analyzing" style="display:none;text-align:center;padding:8px;font-size:12px;color:var(--accent2)">
-          <span class="quote-spinner"></span> AI 분석 중...
-        </div>
+        <div id="photo-analyzing" style="display:none;text-align:center;padding:8px;font-size:12px;color:var(--accent2)"><span class="quote-spinner"></span> AI 분석 중...</div>
       </div>
-
-      <!-- 인식 결과 -->
       <div id="photo-result-preview" style="display:none;margin-top:10px;padding:12px;background:rgba(108,99,255,0.1);border-radius:12px;border:1px solid rgba(108,99,255,0.3)">
         <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:6px">✅ 인식 완료 — 아래 목록에 자동 반영됐어요</div>
         <div id="photo-result-text" style="font-size:13px;color:var(--text2);line-height:1.7"></div>
@@ -768,36 +336,21 @@
     </div>
   </div>
 
-  <!-- 술자리 입력 폼 -->
   <div class="section">
     <div class="section-title">술자리 입력</div>
     <div class="form-card">
 
-      <!-- 인원 -->
-      <div class="form-row">
-        <label class="form-label">함께 마신 인원 (나 포함)</label>
-        <div class="qty-row">
-          <button class="qty-btn" onclick="changePeople(-1)">−</button>
-          <span class="qty-display" id="people-display">1</span>
-          <span class="qty-unit">명</span>
-          <button class="qty-btn" onclick="changePeople(1)">+</button>
-        </div>
-      </div>
-
-      <!-- 혼합 음주 목록 -->
+      <!-- ── 차수별 (인원 + 술 목록) ── -->
       <div class="form-row">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <label class="form-label" style="margin:0">술 목록 (종류별로 추가)</label>
-          <span style="font-size:11px;color:var(--text3)">테이블 위 전체 수량</span>
+          <label class="form-label" style="margin:0">🍻 술자리 차수별 입력</label>
+          <button onclick="addRound()" style="font-size:12px;color:var(--accent2);background:rgba(108,99,255,0.15);border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:700">+ 차수 추가</button>
         </div>
-        <div id="drink-list-items"></div>
-        <button class="drink-add-btn" onclick="addDrinkRow()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-          술 종류 추가
-        </button>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5">각 차수마다 인원과 그 자리에서 마신 술을 따로 입력하면, 차수별로 내 몫을 계산해서 합산해요.</div>
+        <div id="rounds-list"></div>
       </div>
 
-      <!-- 실시간 계산 결과 -->
+      <!-- 실시간 계산 -->
       <div id="live-calc-box" style="margin:4px 0 16px;display:none">
         <div style="background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.25);border-radius:14px;padding:14px 16px">
           <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--accent2);text-transform:uppercase;margin-bottom:10px">내 예상 주량</div>
@@ -807,9 +360,18 @@
             <span style="font-size:14px;color:var(--text2);padding-bottom:6px" id="calc-soju-equiv"></span>
           </div>
           <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;margin-bottom:8px">
-            <div id="calc-progress-bar" style="height:100%;border-radius:4px;transition:width 0.4s ease,background 0.3s;width:0%"></div>
+            <div id="calc-progress-bar" style="height:100%;border-radius:4px;transition:width .4s ease,background .3s;width:0%"></div>
           </div>
           <div id="calc-breakdown" style="font-size:12px;color:var(--text2);line-height:1.7"></div>
+          <!-- 숙취 예측 -->
+          <div class="hangover-box" id="hangover-box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12px;font-weight:700;color:var(--text2)">🌅 예상 숙취 강도</span>
+              <span style="font-size:13px;font-weight:800" id="hangover-label">—</span>
+            </div>
+            <div class="hangover-meter"><div class="hangover-fill" id="hangover-fill" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--text3);line-height:1.5" id="hangover-tip"></div>
+          </div>
         </div>
       </div>
 
@@ -823,174 +385,100 @@
           <button class="cond-btn" data-cond="공복" onclick="selectCond(this)">공복 ⚠️</button>
         </div>
       </div>
-
       <button class="submit-btn" onclick="saveRecord()">💾 저장하고 계산하기</button>
     </div>
   </div>
 
-  <!-- 오늘 기록 -->
   <div class="section">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <div class="section-title" style="margin:0">오늘 기록</div>
-      <button onclick="clearToday()" style="font-size:12px;color:var(--red);background:none;border:none;cursor:pointer;">전체삭제</button>
+      <button onclick="clearToday()" style="font-size:12px;color:var(--red);background:none;border:none;cursor:pointer">전체삭제</button>
     </div>
-    <div id="today-records">
-      <div class="empty-msg">아직 기록이 없어요 🍵</div>
-    </div>
+    <div id="today-records"><div class="empty-msg">아직 기록이 없어요 🍵</div></div>
   </div>
 </div>
 
-<!-- GOAL PAGE (월간 목표) -->
+<!-- GOAL -->
 <div class="page" id="page-goal">
-  <div class="header">
-    <div class="header-top">
-      <div class="logo">목표 관리</div>
-      <div class="date-badge" id="goal-month-badge"></div>
-    </div>
-  </div>
-
+  <div class="header"><div class="header-top"><div class="logo">목표 관리</div><div class="date-badge" id="goal-month-badge"></div></div></div>
   <div class="section">
     <div class="goal-card">
       <div class="goal-hero">
         <div class="goal-ring-wrap">
           <svg width="140" height="140" viewBox="0 0 140 140">
             <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
-            <circle cx="70" cy="70" r="56" fill="none" id="goal-ring-fill"
-              stroke="var(--accent)" stroke-width="12"
-              stroke-linecap="round"
-              stroke-dasharray="351.86"
-              stroke-dashoffset="351.86"
-              style="transition: stroke-dashoffset 0.8s ease, stroke 0.5s"/>
+            <circle cx="70" cy="70" r="56" fill="none" id="goal-ring-fill" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" style="transition:stroke-dashoffset .8s ease,stroke .5s"/>
           </svg>
-          <div class="goal-ring-center">
-            <div class="goal-ring-pct" id="goal-pct">0%</div>
-            <div class="goal-ring-label">달성률</div>
-          </div>
+          <div class="goal-ring-center"><div class="goal-ring-pct" id="goal-pct">0%</div><div class="goal-ring-label">달성률</div></div>
         </div>
-        <div id="goal-status-msg" style="font-size:15px;font-weight:600;color:var(--text2);">목표를 설정해보세요!</div>
+        <div id="goal-status-msg" style="font-size:15px;font-weight:600;color:var(--text2)">목표를 설정해보세요!</div>
       </div>
-
       <div class="goal-summary">
-        <div class="goal-stat">
-          <div class="goal-stat-num" id="goal-used">0</div>
-          <div class="goal-stat-label">마신 양(병)</div>
-        </div>
-        <div class="goal-stat">
-          <div class="goal-stat-num" id="goal-limit">—</div>
-          <div class="goal-stat-label">이달 목표(병)</div>
-        </div>
-        <div class="goal-stat">
-          <div class="goal-stat-num" id="goal-remain">—</div>
-          <div class="goal-stat-label">남은 양(병)</div>
-        </div>
+        <div class="goal-stat"><div class="goal-stat-num" id="goal-used">0</div><div class="goal-stat-label">마신 양(병)</div></div>
+        <div class="goal-stat"><div class="goal-stat-num" id="goal-limit">—</div><div class="goal-stat-label">이달 목표(병)</div></div>
+        <div class="goal-stat"><div class="goal-stat-num" id="goal-remain">—</div><div class="goal-stat-label">남은 양(병)</div></div>
       </div>
-
-      <!-- 주간 막대 차트 -->
       <div class="section-title" style="margin:16px 0 8px">이번 달 주별 음주량</div>
       <div class="weekly-bars" id="weekly-bars"></div>
       <div style="display:flex;gap:4px;margin-top:4px" id="weekly-bar-labels"></div>
     </div>
   </div>
-
-  <!-- 목표 설정 -->
   <div class="section">
     <div class="section-title">목표 설정</div>
-    <div class="goal-card goal-set-section">
+    <div class="goal-card" style="margin-top:0">
       <div class="goal-type-tabs">
         <button class="goal-tab active" data-mode="bottle" onclick="selectGoalMode(this)">🍶 병 수로 설정</button>
         <button class="goal-tab" data-mode="days" onclick="selectGoalMode(this)">📅 음주일 수로 설정</button>
       </div>
-      <div id="goal-input-bottle">
-        <div class="goal-input-row">
-          <input class="goal-input" type="number" id="goal-bottle-input" min="0" max="100" placeholder="0">
-          <span style="font-size:18px;font-weight:700;color:var(--text2);">병/달</span>
-        </div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:14px">소주 기준. 맥주 2캔≈소주 1병 환산</div>
-      </div>
-      <div id="goal-input-days" style="display:none">
-        <div class="goal-input-row">
-          <input class="goal-input" type="number" id="goal-days-input" min="0" max="31" placeholder="0">
-          <span style="font-size:18px;font-weight:700;color:var(--text2);">일/달</span>
-        </div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:14px">한 달 중 술을 마실 날의 수를 설정해요</div>
-      </div>
+      <div id="goal-input-bottle"><div class="goal-input-row"><input class="goal-input" type="number" id="goal-bottle-input" min="0" max="100" placeholder="0"><span style="font-size:18px;font-weight:700;color:var(--text2)">병/달</span></div><div style="font-size:12px;color:var(--text3);margin-bottom:14px">소주 기준. 맥주 2캔≈소주 1병 환산</div></div>
+      <div id="goal-input-days" style="display:none"><div class="goal-input-row"><input class="goal-input" type="number" id="goal-days-input" min="0" max="31" placeholder="0"><span style="font-size:18px;font-weight:700;color:var(--text2)">일/달</span></div><div style="font-size:12px;color:var(--text3);margin-bottom:14px">한 달 중 술을 마실 날의 수를 설정해요</div></div>
       <button class="goal-save-btn" onclick="saveMonthlyGoal()">목표 저장하기</button>
     </div>
   </div>
-
-  <!-- 과거 월별 달성률 -->
   <div class="section">
     <div class="section-title">월별 달성 기록</div>
-    <div id="monthly-history-list">
-      <div class="empty-msg">기록이 쌓이면 여기에 표시돼요 📊</div>
-    </div>
+    <div id="monthly-history-list"><div class="empty-msg">기록이 쌓이면 여기에 표시돼요 📊</div></div>
   </div>
 </div>
 
-<!-- HISTORY PAGE -->
+<!-- HISTORY -->
 <div class="page" id="page-history">
-  <div class="header">
-    <div class="header-top">
-      <div class="logo">기록</div>
-    </div>
-  </div>
-  <div class="section">
-    <div id="history-list">
-      <div class="empty-msg">아직 기록이 없어요 🍵</div>
-    </div>
-  </div>
+  <div class="header"><div class="header-top"><div class="logo">기록</div></div></div>
+  <div class="section"><div id="history-list"><div class="empty-msg">아직 기록이 없어요 🍵</div></div></div>
 </div>
 
-<!-- SETTINGS PAGE -->
+<!-- SETTINGS -->
 <div class="page" id="page-settings">
-  <div class="header">
-    <div class="header-top">
-      <div class="logo">설정</div>
-    </div>
-  </div>
-
+  <div class="header"><div class="header-top"><div class="logo">설정</div></div></div>
   <div class="settings-section">
     <div class="settings-section-title">내 프로필</div>
     <div class="settings-card">
-      <div class="settings-row">
-        <span class="settings-row-label">이름 / 캐릭터명</span>
-        <input class="settings-input" type="text" id="s-name" placeholder="이름">
-      </div>
-      <div class="settings-row">
-        <span class="settings-row-label">성별</span>
-        <select class="settings-select" id="s-gender">
-          <option value="male">남성</option>
-          <option value="female">여성</option>
-        </select>
-      </div>
-      <div class="settings-row">
-        <span class="settings-row-label">체중</span>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input class="settings-input" type="number" id="s-weight" placeholder="60" style="width:70px">
-          <span style="color:var(--text2);font-size:13px">kg</span>
-        </div>
-      </div>
+      <div class="settings-row"><span class="settings-row-label">이름 / 캐릭터명</span><input class="settings-input" type="text" id="s-name" placeholder="이름"></div>
+      <div class="settings-row"><span class="settings-row-label">성별</span><select class="settings-select" id="s-gender"><option value="male">남성</option><option value="female">여성</option></select></div>
+      <div class="settings-row"><span class="settings-row-label">체중</span><div style="display:flex;align-items:center;gap:6px"><input class="settings-input" type="number" id="s-weight" placeholder="60" style="width:70px"><span style="color:var(--text2);font-size:13px">kg</span></div></div>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-section-title">일일 주량 설정</div>
     <div class="settings-card">
+      <div class="settings-row"><span class="settings-row-label">기준 술</span><select class="settings-select" id="s-drink-base"><option value="소주">소주</option><option value="맥주">맥주</option><option value="막걸리">막걸리</option><option value="와인">와인</option></select></div>
+      <div class="settings-row"><span class="settings-row-label">주량 (병/캔)</span><div style="display:flex;align-items:center;gap:6px"><input class="settings-input" type="number" id="s-limit" placeholder="2" step="0.5" style="width:70px"><span style="color:var(--text2);font-size:13px">병</span></div></div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-section-title">알림 &amp; 케어</div>
+    <div class="settings-card">
       <div class="settings-row">
-        <span class="settings-row-label">기준 술</span>
-        <select class="settings-select" id="s-drink-base">
-          <option value="소주">소주</option>
-          <option value="맥주">맥주</option>
-          <option value="막걸리">막걸리</option>
-          <option value="와인">와인</option>
-        </select>
+        <span class="settings-row-label" style="font-size:14px">실시간 음주 케어<br><span style="font-size:11px;color:var(--text3)">수분 보충·대리운전 안내</span></span>
+        <label class="toggle-switch"><input type="checkbox" id="s-care-toggle" checked><span class="toggle-slider"></span></label>
       </div>
       <div class="settings-row">
-        <span class="settings-row-label">주량 (병/캔)</span>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input class="settings-input" type="number" id="s-limit" placeholder="2" step="0.5" style="width:70px">
-          <span style="color:var(--text2);font-size:13px">병</span>
-        </div>
+        <span class="settings-row-label" style="font-size:14px">목표 도달 알림<br><span style="font-size:11px;color:var(--text3)">월 목표 80% 도달 시</span></span>
+        <label class="toggle-switch"><input type="checkbox" id="s-goal-alert-toggle" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label" style="font-size:14px">아침 컨디션 체크인<br><span style="font-size:11px;color:var(--text3)">숙취 예측 정확도 향상</span></span>
+        <label class="toggle-switch"><input type="checkbox" id="s-morning-toggle" checked><span class="toggle-slider"></span></label>
       </div>
     </div>
   </div>
@@ -998,1055 +486,620 @@
   <div class="settings-section">
     <div class="settings-section-title">데이터</div>
     <div class="settings-card">
-      <div class="settings-row" style="cursor:pointer" onclick="exportData()">
-        <span class="settings-row-label">📤 기록 내보내기 (JSON)</span>
-        <span style="color:var(--text3)">›</span>
-      </div>
-      <div class="settings-row" style="cursor:pointer" onclick="clearAllData()">
-        <span class="settings-row-label" style="color:var(--red)">🗑️ 전체 초기화</span>
-        <span style="color:var(--text3)">›</span>
-      </div>
+      <div class="settings-row" style="cursor:pointer" onclick="exportData()"><span class="settings-row-label">📤 기록 내보내기 (JSON)</span><span style="color:var(--text3)">›</span></div>
+      <div class="settings-row" style="cursor:pointer" onclick="clearAllData()"><span class="settings-row-label" style="color:var(--red)">🗑️ 전체 초기화</span><span style="color:var(--text3)">›</span></div>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-section-title">홈화면에 추가</div>
     <div class="settings-card">
-      <div class="settings-row">
-        <span class="settings-row-label" style="font-size:13px;color:var(--text2)">iPhone Safari → 공유 → 홈 화면에 추가</span>
-      </div>
-      <div class="settings-row">
-        <span class="settings-row-label" style="font-size:13px;color:var(--text2)">Android Chrome → 메뉴(⋮) → 홈 화면에 추가</span>
-      </div>
+      <div class="settings-row"><span class="settings-row-label" style="font-size:13px;color:var(--text2)">iPhone Safari → 공유 → 홈 화면에 추가</span></div>
+      <div class="settings-row"><span class="settings-row-label" style="font-size:13px;color:var(--text2)">Android Chrome → 메뉴(⋮) → 홈 화면에 추가</span></div>
     </div>
   </div>
-
   <button class="save-settings-btn" onclick="saveSettings()">설정 저장</button>
 </div>
 
-<!-- NAVIGATION -->
 <nav class="nav">
-  <button class="nav-btn active" onclick="goPage('page-home')" id="nav-home">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-    홈
-  </button>
-  <button class="nav-btn" onclick="goPage('page-record')" id="nav-record">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-    기록
-  </button>
-  <button class="nav-btn" onclick="goPage('page-goal')" id="nav-goal">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-    목표
-  </button>
-  <button class="nav-btn" onclick="goPage('page-history')" id="nav-history">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-    히스토리
-  </button>
-  <button class="nav-btn" onclick="goPage('page-settings')" id="nav-settings">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-    설정
-  </button>
+  <button class="nav-btn active" onclick="goPage('page-home')" id="nav-home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>홈</button>
+  <button class="nav-btn" onclick="goPage('page-record')" id="nav-record"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>기록</button>
+  <button class="nav-btn" onclick="goPage('page-goal')" id="nav-goal"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>목표</button>
+  <button class="nav-btn" onclick="goPage('page-history')" id="nav-history"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>히스토리</button>
+  <button class="nav-btn" onclick="goPage('page-settings')" id="nav-settings"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>설정</button>
 </nav>
-
 <div class="toast" id="toast"></div>
 
 <script>
-// ═══════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // STATE & STORAGE
-// ═══════════════════════════════════════════════
-let state = {
-  profile: { name: '나', gender: 'male', weight: 70 },
-  dailyLimit: { type: '소주', amount: 2 },
-  records: [],       // { id, date, drinkType, qty, people, condition, bac, timestamp }
-  monthlyGoal: {     // { type: 'bottle'|'days', value: number }
-    type: 'bottle', value: 0
-  },
-  quoteCache: { date: '', text: '', category: '' }
-};
+// ══════════════════════════════════════════════
+let state={profile:{name:'나',gender:'male',weight:70},dailyLimit:{type:'소주',amount:2},records:[],monthlyGoal:{type:'bottle',value:0},quoteCache:{date:'',text:'',category:''},morningLogs:{},hangoverSensitivity:1.0,reminders:{care:true,goalAlert:true,morning:true}};
+const DRINK_INFO={소주:{defaultAbv:.16,units:[{label:'병',ml:360},{label:'잔(50ml)',ml:50}],defaultUnit:0,canCustomAbv:false},맥주:{defaultAbv:.05,units:[{label:'캔(500ml)',ml:500},{label:'생맥(400ml)',ml:400},{label:'잔(350ml)',ml:350}],defaultUnit:0,canCustomAbv:false},막걸리:{defaultAbv:.06,units:[{label:'병(750ml)',ml:750},{label:'잔(200ml)',ml:200}],defaultUnit:0,canCustomAbv:false},와인:{defaultAbv:.12,units:[{label:'병(750ml)',ml:750},{label:'잔(150ml)',ml:150}],defaultUnit:1,canCustomAbv:true},위스키:{defaultAbv:.40,units:[{label:'잔(45ml)',ml:45},{label:'샷(30ml)',ml:30},{label:'하이볼(200ml)',ml:200},{label:'병(700ml)',ml:700}],defaultUnit:0,canCustomAbv:true},하이볼:{defaultAbv:.08,units:[{label:'잔(200ml)',ml:200},{label:'캔(350ml)',ml:350}],defaultUnit:0,canCustomAbv:true},사케:{defaultAbv:.15,units:[{label:'병(720ml)',ml:720},{label:'잔(180ml)',ml:180}],defaultUnit:1,canCustomAbv:true},칵테일:{defaultAbv:.10,units:[{label:'잔(200ml)',ml:200}],defaultUnit:0,canCustomAbv:true}};
+const DRINK_EMOJIS={소주:'🍶',맥주:'🍺',막걸리:'🥛',와인:'🍷',위스키:'🥃',하이볼:'🧊',사케:'🍵',칵테일:'🍹'};
+const DRINK_TYPES_ALL=['소주','맥주','막걸리','와인','위스키','하이볼','사케','칵테일'];
+function getItemAlcoholMl(item){const info=DRINK_INFO[item.type]||DRINK_INFO['소주'];return info.units[item.unitIdx??info.defaultUnit].ml*item.qty*(item.customAbv!=null?item.customAbv:info.defaultAbv)}
+function alcoholMlToSoju(ml){return ml/(360*.16)}
+function toSojuBottles(t,q){const info=DRINK_INFO[t]||DRINK_INFO['소주'];return alcoholMlToSoju(info.units[info.defaultUnit].ml*q*info.defaultAbv)}
+function saveState(){localStorage.setItem('masimtable_v3',JSON.stringify(state))}
+function loadState(){try{const s=localStorage.getItem('masimtable_v3');if(s)state={...state,...JSON.parse(s)};if(!state.monthlyGoal)state.monthlyGoal={type:'bottle',value:0};if(!state.quoteCache)state.quoteCache={date:'',text:'',category:''};if(!state.morningLogs)state.morningLogs={};if(state.hangoverSensitivity==null)state.hangoverSensitivity=1.0;if(!state.reminders)state.reminders={care:true,goalAlert:true,morning:true}}catch(e){}}
 
-// ─── 술 기본 정보 ───────────────────────────────
-// mlPerUnit: 기본 단위 1개당 용량(ml)
-// defaultAbv: 기본 도수(0~1)  — 사용자가 직접 바꿀 수 있음
-// units: 선택 가능한 단위 목록 [{ label, ml }]
-// defaultUnit: 기본 선택 단위 index
-// canCustomAbv: 도수 직접 입력 허용 여부
-const DRINK_INFO = {
-  소주:    { defaultAbv:0.16, units:[{label:'병',ml:360},{label:'잔(50ml)',ml:50}],      defaultUnit:0, canCustomAbv:false },
-  맥주:    { defaultAbv:0.05, units:[{label:'캔(500ml)',ml:500},{label:'생맥(400ml)',ml:400},{label:'잔(350ml)',ml:350}], defaultUnit:0, canCustomAbv:false },
-  막걸리:  { defaultAbv:0.06, units:[{label:'병(750ml)',ml:750},{label:'잔(200ml)',ml:200}], defaultUnit:0, canCustomAbv:false },
-  와인:    { defaultAbv:0.12, units:[{label:'병(750ml)',ml:750},{label:'잔(150ml)',ml:150}], defaultUnit:1, canCustomAbv:true  },
-  위스키:  { defaultAbv:0.40, units:[{label:'잔(45ml)',ml:45},{label:'샷(30ml)',ml:30},{label:'하이볼(200ml)',ml:200},{label:'병(700ml)',ml:700}], defaultUnit:0, canCustomAbv:true },
-  하이볼:  { defaultAbv:0.08, units:[{label:'잔(200ml)',ml:200},{label:'캔(350ml)',ml:350}], defaultUnit:0, canCustomAbv:true },
-  사케:    { defaultAbv:0.15, units:[{label:'병(720ml)',ml:720},{label:'잔(180ml)',ml:180}], defaultUnit:1, canCustomAbv:true },
-  칵테일:  { defaultAbv:0.10, units:[{label:'잔(200ml)',ml:200}],                          defaultUnit:0, canCustomAbv:true },
-};
-
-const DRINK_EMOJIS = { 소주:'🍶', 맥주:'🍺', 막걸리:'🥛', 와인:'🍷', 위스키:'🥃', 하이볼:'🧊', 사케:'🍵', 칵테일:'🍹' };
-const DRINK_TYPES_ALL = ['소주','맥주','막걸리','와인','위스키','하이볼','사케','칵테일'];
-
-// 소주 환산: 순알코올(ml) 기준
-// item = { type, qty, unitIdx, customAbv }
-function getItemAlcoholMl(item) {
-  const info = DRINK_INFO[item.type] || DRINK_INFO['소주'];
-  const ml = info.units[item.unitIdx ?? info.defaultUnit].ml * item.qty;
-  const abv = (item.customAbv != null) ? item.customAbv : info.defaultAbv;
-  return ml * abv;
-}
-
-function alcoholMlToSoju(ml) {
-  const soju = DRINK_INFO['소주'];
-  const sojuMlPerBottle = soju.units[0].ml * soju.defaultAbv; // 360*0.16=57.6
-  return ml / sojuMlPerBottle;
-}
-
-// 하위 호환용 (구 레코드)
-function toSojuBottles(drinkType, qty) {
-  const info = DRINK_INFO[drinkType] || DRINK_INFO['소주'];
-  const ml = info.units[info.defaultUnit].ml * qty * info.defaultAbv;
-  return alcoholMlToSoju(ml);
-}
-
-function saveState() { localStorage.setItem('masimtable_v3', JSON.stringify(state)); }
-function loadState() {
-  try {
-    const s = localStorage.getItem('masimtable_v3');
-    if (s) state = { ...state, ...JSON.parse(s) };
-    // backward compat
-    if (!state.monthlyGoal) state.monthlyGoal = { type: 'bottle', value: 0 };
-    if (!state.quoteCache) state.quoteCache = { date: '', text: '', category: '' };
-  } catch(e) {}
-}
-
-// ═══════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // NAVIGATION
-// ═══════════════════════════════════════════════
-const pages = ['page-home','page-record','page-goal','page-history','page-settings'];
-const navIds = ['nav-home','nav-record','nav-goal','nav-history','nav-settings'];
+// ══════════════════════════════════════════════
+const pages=['page-home','page-record','page-goal','page-history','page-settings'];
+const navIds=['nav-home','nav-record','nav-goal','nav-history','nav-settings'];
+function goPage(id){pages.forEach(p=>document.getElementById(p).classList.remove('active'));navIds.forEach(n=>document.getElementById(n).classList.remove('active'));document.getElementById(id).classList.add('active');const idx=pages.indexOf(id);if(idx>=0)document.getElementById(navIds[idx]).classList.add('active');window.scrollTo(0,0);refreshAll()}
 
-function goPage(id) {
-  pages.forEach(p => document.getElementById(p).classList.remove('active'));
-  navIds.forEach(n => document.getElementById(n).classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  const idx = pages.indexOf(id);
-  if (idx >= 0) document.getElementById(navIds[idx]).classList.add('active');
-  window.scrollTo(0, 0);
-  refreshAll();
+// ══════════════════════════════════════════════
+// QUOTES
+// ══════════════════════════════════════════════
+const QUOTE_CATEGORIES=['자제력','자기계발','건강한 삶','마음챙김','절제의 지혜'];
+async function loadQuote(force=false){
+  const today=new Date().toDateString();
+  if(!force&&state.quoteCache.date===today&&state.quoteCache.text){document.getElementById('quote-text').textContent=state.quoteCache.text;document.getElementById('quote-card').querySelector('.quote-label').textContent=state.quoteCache.category||'자기계발';return}
+  document.getElementById('quote-text').innerHTML='<span class="quote-spinner"></span>';
+  const fallbacks=[{t:"진짜 강한 사람은 멈출 줄 아는 사람이다. 자제력은 가장 강력한 근육이야.",c:"자제력"},{t:"오늘의 절제가 내일의 자유를 만든다. 나를 위한 선택을 하자.",c:"자기계발"},{t:"즐기되 지배당하지 말자. 삶의 주인공은 항상 나여야 한다.",c:"마음챙김"},{t:"기분 좋은 저녁이 기분 좋은 아침을 보장하지는 않는다.",c:"건강한 삶"},{t:"절제는 포기가 아니라, 더 큰 것을 위한 선택이다.",c:"절제의 지혜"}];
+  const fb=fallbacks[Math.floor(Math.random()*fallbacks.length)];
+  state.quoteCache={date:today,text:fb.t,category:fb.c};saveState();
+  document.getElementById('quote-text').textContent=fb.t;
+  document.getElementById('quote-card').querySelector('.quote-label').textContent=fb.c;
 }
 
-// ═══════════════════════════════════════════════
-// QUOTES — AI 동기부여 문구 (Anthropic API)
-// ═══════════════════════════════════════════════
-const QUOTE_CATEGORIES = ['자제력', '자기계발', '건강한 삶', '마음챙김', '절제의 지혜'];
+// ══════════════════════════════════════════════
+// BAC
+// ══════════════════════════════════════════════
+function calcBAC(records){
+  const now=Date.now();let bac=0;
+  for(const r of records){
+    let totalG=0;
+    if(r.myAlcoholG!=null){totalG=r.myAlcoholG}
+    else if(r.drinkItems&&r.drinkItems.length){for(const item of r.drinkItems)totalG+=getItemAlcoholMl(item)*.789/(r._avgPeople||1)}
+    else{const info=DRINK_INFO[r.drinkType]||DRINK_INFO['소주'];totalG=info.units[info.defaultUnit].ml*(r.qty||0)*info.defaultAbv*.789}
+    const rf=state.profile.gender==='male'?.7:.6;
+    const cm={최상:1.0,보통:1.1,피곤:1.2,공복:1.35}[r.condition]||1.0;
+    const baseBac=(totalG/(state.profile.weight*1000*rf))*100*cm;
+    const h=(now-r.timestamp)/3600000;
+    bac+=Math.max(0,baseBac-.015*h);
+  }
+  return Math.max(0,bac);
+}
+function driveTimeHours(bac){return bac>.03?(bac-.03)/.015:0}
 
-async function loadQuote(force = false) {
-  const today = new Date().toDateString();
-  if (!force && state.quoteCache.date === today && state.quoteCache.text) {
-    document.getElementById('quote-text').textContent = state.quoteCache.text;
-    document.getElementById('quote-card').querySelector('.quote-label').textContent = state.quoteCache.category || '자기계발';
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function getTodayKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getYesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getDateKeyOffset(off){const d=new Date();d.setDate(d.getDate()+off);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getTodayRecords(){return state.records.filter(r=>r.date===getTodayKey())}
+function getTodayTotalSoju(){return getTodayRecords().reduce((s,r)=>s+(r.mySojuEquiv!==undefined?r.mySojuEquiv:toSojuBottles(r.drinkType||'소주',r.qty||0)),0)}
+function getMonthKey(date){return`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`}
+function getMonthRecords(mk){return state.records.filter(r=>r.date.startsWith(mk))}
+function getMonthTotalSoju(mk){return getMonthRecords(mk).reduce((s,r)=>s+(r.mySojuEquiv!==undefined?r.mySojuEquiv:toSojuBottles(r.drinkType||'소주',r.qty||0)),0)}
+function getMonthDrinkDays(mk){return new Set(getMonthRecords(mk).map(r=>r.date)).size}
+
+// ══════════════════════════════════════════════
+// ── 차수별 (인원 + 술 목록) 관리 ──
+// ══════════════════════════════════════════════
+// rounds: [{ roundNum, people, drinkItems:[{type,qty,unitIdx,customAbv,showDetail}] }]
+let formState={condition:'최상',rounds:[{roundNum:1,people:1,drinkItems:[]}]};
+
+function addRound(){
+  const num=formState.rounds.length+1;
+  const prev=formState.rounds.length?formState.rounds[formState.rounds.length-1].people:1;
+  formState.rounds.push({roundNum:num,people:prev,drinkItems:[]});
+  renderRoundsList();recalcLive();
+}
+function removeRound(idx){
+  if(formState.rounds.length<=1){formState.rounds=[{roundNum:1,people:1,drinkItems:[]}];}
+  else{formState.rounds.splice(idx,1);formState.rounds.forEach((r,i)=>r.roundNum=i+1);}
+  renderRoundsList();recalcLive();
+}
+function changeRoundPeople(idx,delta){
+  formState.rounds[idx].people=Math.max(1,Math.min(30,formState.rounds[idx].people+delta));
+  renderRoundsList();recalcLive();
+}
+
+// 차수별 술 추가/수정 (rIdx=차수, dIdx=술)
+function addDrinkRow(rIdx,type='소주'){
+  const info=DRINK_INFO[type]||DRINK_INFO['소주'];
+  formState.rounds[rIdx].drinkItems.push({type,qty:1,unitIdx:info.defaultUnit,customAbv:null,showDetail:false});
+  renderRoundsList();recalcLive();
+}
+function removeDrinkRow(rIdx,dIdx){formState.rounds[rIdx].drinkItems.splice(dIdx,1);renderRoundsList();recalcLive()}
+function changeDrinkType(rIdx,dIdx,val){const info=DRINK_INFO[val]||DRINK_INFO['소주'];const q=formState.rounds[rIdx].drinkItems[dIdx].qty;formState.rounds[rIdx].drinkItems[dIdx]={type:val,qty:q,unitIdx:info.defaultUnit,customAbv:null,showDetail:false};renderRoundsList();recalcLive()}
+function changeDrinkUnit(rIdx,dIdx,unitIdx){formState.rounds[rIdx].drinkItems[dIdx].unitIdx=parseInt(unitIdx);renderRoundsList();recalcLive()}
+function changeDrinkAbv(rIdx,dIdx,val){const v=parseFloat(val);formState.rounds[rIdx].drinkItems[dIdx].customAbv=isNaN(v)?null:Math.min(99,Math.max(0,v))/100;recalcLive()}
+function changeDrinkQty(rIdx,dIdx,delta){const it=formState.rounds[rIdx].drinkItems[dIdx];it.qty=Math.max(0.5,Math.round((it.qty+delta)*2)/2);renderRoundsList();recalcLive()}
+function toggleDetail(rIdx,dIdx){const it=formState.rounds[rIdx].drinkItems[dIdx];it.showDetail=!it.showDetail;renderRoundsList()}
+
+// 단일 술 행 HTML
+function drinkRowHTML(item,rIdx,dIdx){
+  const info=DRINK_INFO[item.type]||DRINK_INFO['소주'];
+  const unitIdx=item.unitIdx??info.defaultUnit;
+  const abvDisplay=item.customAbv!=null?`<span style="color:var(--accent2);font-weight:700">${(item.customAbv*100).toFixed(1)}%</span>`:`<span style="color:var(--text3)">${(info.defaultAbv*100).toFixed(0)}%</span>`;
+  const unitOptions=info.units.map((u,ui)=>`<option value="${ui}" ${ui===unitIdx?'selected':''}>${u.label}</option>`).join('');
+  const typeOptions=DRINK_TYPES_ALL.map(t=>`<option value="${t}" ${t===item.type?'selected':''}>${DRINK_EMOJIS[t]||''} ${t}</option>`).join('');
+  const detailSection=item.showDetail?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">${info.canCustomAbv?`<div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--text2);min-width:40px">도수</span><input type="number" min="0" max="99" step="0.5" value="${(item.customAbv!=null?item.customAbv*100:info.defaultAbv*100).toFixed(1)}" oninput="changeDrinkAbv(${rIdx},${dIdx},this.value)" style="flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-size:15px;font-weight:700;color:var(--accent2);outline:none;text-align:center"><span style="font-size:13px;color:var(--text2)">%</span><button onclick="changeDrinkAbv(${rIdx},${dIdx},null);renderRoundsList()" style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;white-space:nowrap">기본값</button></div>`:`<div style="font-size:12px;color:var(--text3);text-align:center">이 술은 도수 고정 (${(info.defaultAbv*100).toFixed(0)}%)</div>`}<div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:var(--text2);min-width:40px">단위</span><select onchange="changeDrinkUnit(${rIdx},${dIdx},this.value)" style="flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--text);outline:none">${unitOptions}</select></div></div>`:'';
+  return`<div class="drink-row" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:8px"><select class="drink-row-select" style="flex:1.2" onchange="changeDrinkType(${rIdx},${dIdx},this.value)">${typeOptions}</select><div class="drink-row-qty"><button class="drink-row-btn" onclick="changeDrinkQty(${rIdx},${dIdx},-0.5)">−</button><span class="drink-row-num">${item.qty}</span><span class="drink-row-unit" style="min-width:52px;font-size:11px">${info.units[unitIdx].label}</span><button class="drink-row-btn" onclick="changeDrinkQty(${rIdx},${dIdx},0.5)">+</button></div><button onclick="toggleDetail(${rIdx},${dIdx})" style="background:none;border:none;cursor:pointer;color:${item.showDetail?'var(--accent2)':'var(--text3)'};font-size:11px;white-space:nowrap;padding:4px 2px;flex-shrink:0">${abvDisplay} ${item.showDetail?'▲':'▼'}</button><button class="drink-row-delete" onclick="removeDrinkRow(${rIdx},${dIdx})">×</button></div>${detailSection}</div>`;
+}
+
+function renderRoundsList(){
+  const el=document.getElementById('rounds-list');
+  const multi=formState.rounds.length>1;
+  el.innerHTML=formState.rounds.map((r,rIdx)=>{
+    // 차수 술 목록
+    const drinksHTML=r.drinkItems.length
+      ? r.drinkItems.map((item,dIdx)=>drinkRowHTML(item,rIdx,dIdx)).join('')
+      : `<div style="text-align:center;padding:12px 0;color:var(--text3);font-size:12px">이 차수에서 마신 술을 추가해주세요</div>`;
+    // 차수 내 몫 소주 환산
+    let roundAlcohol=0;r.drinkItems.forEach(it=>roundAlcohol+=getItemAlcoholMl(it));
+    const mySoju=alcoholMlToSoju(roundAlcohol/r.people);
+    const sojuTag=r.drinkItems.length?`<span class="round-soju-tag">${r.roundNum}차 내 몫: 소주 ${mySoju.toFixed(2)}병</span>`:'';
+    return`<div class="round-card">
+      <div class="round-card-head">
+        <div class="round-badge">${r.roundNum}차</div>
+        <div class="round-card-people">
+          <button class="drink-row-btn" onclick="changeRoundPeople(${rIdx},-1)">−</button>
+          <span style="font-size:17px;font-weight:800;min-width:24px;text-align:center">${r.people}</span>
+          <span style="font-size:12px;color:var(--text2)">명</span>
+          <button class="drink-row-btn" onclick="changeRoundPeople(${rIdx},1)">+</button>
+        </div>
+        ${multi?`<button onclick="removeRound(${rIdx})" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;padding:0 2px;margin-left:4px">×</button>`:''}
+      </div>
+      <div>${drinksHTML}</div>
+      <button class="round-drink-add" onclick="addDrinkRow(${rIdx})">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        ${r.roundNum}차 술 추가
+      </button>
+      ${sojuTag}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// 차수별 계산 → 합산
+// ══════════════════════════════════════════════
+function calcMyShare(){
+  const hasAnyDrink=formState.rounds.some(r=>r.drinkItems.length);
+  if(!hasAnyDrink)return null;
+  let totalMyAlcoholMl=0;
+  const perRound=[];
+  for(const r of formState.rounds){
+    if(!r.drinkItems.length)continue;
+    let roundAlcohol=0;const items=[];
+    for(const item of r.drinkItems){
+      const info=DRINK_INFO[item.type]||DRINK_INFO['소주'];
+      const unitIdx=item.unitIdx??info.defaultUnit;
+      const abv=item.customAbv!=null?item.customAbv:info.defaultAbv;
+      const alcoholMl=getItemAlcoholMl(item);
+      roundAlcohol+=alcoholMl;
+      items.push({type:item.type,qty:item.qty,unit:info.units[unitIdx].label,abvPct:(abv*100).toFixed(1),alcoholMl});
+    }
+    const myRoundMl=roundAlcohol/r.people;
+    totalMyAlcoholMl+=myRoundMl;
+    perRound.push({roundNum:r.roundNum,people:r.people,mySojuEquiv:alcoholMlToSoju(myRoundMl),items});
+  }
+  const mySojuEquiv=alcoholMlToSoju(totalMyAlcoholMl);
+  const limitInfo=DRINK_INFO[state.dailyLimit.type]||DRINK_INFO['소주'];
+  const limitAlcoholMl=limitInfo.units[limitInfo.defaultUnit].ml*state.dailyLimit.amount*limitInfo.defaultAbv;
+  const limitSoju=alcoholMlToSoju(limitAlcoholMl);
+  const pct=limitSoju>0?(mySojuEquiv/limitSoju)*100:0;
+  const roundsInfo=formState.rounds.filter(r=>r.drinkItems.length).map(r=>`${r.roundNum}차 ${r.people}명`).join(' → ');
+  return{myAlcoholMl:totalMyAlcoholMl,mySojuEquiv,pct,perRound,limitSoju,roundsInfo};
+}
+
+function recalcLive(){
+  const box=document.getElementById('live-calc-box');const result=calcMyShare();
+  if(!result){box.style.display='none';return}
+  box.style.display='block';const{pct,mySojuEquiv,perRound,roundsInfo}=result;
+  document.getElementById('calc-pct-big').textContent=Math.round(pct);
+  document.getElementById('calc-soju-equiv').textContent=`소주 환산 ${mySojuEquiv.toFixed(2)}병`;
+  const bar=document.getElementById('calc-progress-bar');
+  bar.style.width=Math.min(100,pct)+'%';
+  bar.style.background=pct<70?'linear-gradient(90deg,#4ecdc4,#6bffb8)':pct<100?'linear-gradient(90deg,#ff9500,#ffcc00)':'linear-gradient(90deg,#ff453a,#ff9999)';
+  const lines=perRound.map(pr=>{
+    const drinks=pr.items.map(it=>`${DRINK_EMOJIS[it.type]||''}${it.type} ${it.qty}${it.unit}`).join(', ');
+    return`<b style="color:var(--accent2)">${pr.roundNum}차</b> (${pr.people}명) ${drinks} → 내 몫 소주 ${pr.mySojuEquiv.toFixed(2)}병`;
+  });
+  lines.push(`<span style="color:var(--accent2);font-weight:700">합계: ${roundsInfo} → 소주 ${mySojuEquiv.toFixed(2)}병 = 주량 ${Math.round(pct)}%</span>`);
+  document.getElementById('calc-breakdown').innerHTML=lines.join('<br>');
+  const todayPrev=getTodayTotalSoju();
+  const hscore=predictHangoverScore(todayPrev+mySojuEquiv,formState.condition);
+  const hlv=hangoverLevel(hscore);
+  document.getElementById('hangover-label').textContent=hlv.label;
+  document.getElementById('hangover-label').style.color=hlv.color;
+  const hfill=document.getElementById('hangover-fill');
+  hfill.style.width=hscore+'%';hfill.style.background=hlv.color;
+  document.getElementById('hangover-tip').textContent=hlv.tip;
+}
+function selectCond(btn){document.querySelectorAll('.cond-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');formState.condition=btn.dataset.cond;recalcLive()}
+
+function saveRecord(){
+  const result=calcMyShare();
+  if(!result){showToast('술 종류를 먼저 추가해주세요');return}
+  // 차수별 요약 문자열
+  const summary=formState.rounds.filter(r=>r.drinkItems.length).map(r=>{
+    const d=r.drinkItems.map(i=>{const info=DRINK_INFO[i.type]||DRINK_INFO['소주'];return`${i.type} ${i.qty}${info.units[i.unitIdx??info.defaultUnit].label}`}).join('+');
+    return formState.rounds.filter(x=>x.drinkItems.length).length>1?`${r.roundNum}차 ${d}`:d;
+  }).join(' / ');
+  const activeRounds=formState.rounds.filter(r=>r.drinkItems.length);
+  const peopleRounds=activeRounds.map(r=>({roundNum:r.roundNum,people:r.people}));
+  const roundsDetail=activeRounds.map(r=>({roundNum:r.roundNum,people:r.people,drinkItems:r.drinkItems.map(i=>({...i}))}));
+  const peopleDisplay=peopleRounds.map(r=>`${r.roundNum}차 ${r.people}명`).join(' → ');
+  const firstType=activeRounds[0].drinkItems[0].type;
+  const newRec={id:Date.now().toString(),date:getTodayKey(),drinkSummary:summary,roundsDetail,peopleRounds,people:peopleDisplay,condition:formState.condition,timestamp:Date.now(),mySojuEquiv:result.mySojuEquiv,myAlcoholG:result.myAlcoholMl*0.789,limitPct:result.pct,bac:0,drinkType:firstType,qty:result.mySojuEquiv};
+  state.records.push(newRec);newRec.bac=calcBAC(getTodayRecords());saveState();
+  const color=result.pct<70?'🟢':result.pct<100?'🟡':'🔴';
+  showToast(`${color} 주량의 ${Math.round(result.pct)}% 저장완료!`);
+  formState.rounds=[{roundNum:1,people:1,drinkItems:[]}];
+  renderRoundsList();recalcLive();renderTodayRecords();renderHome();
+}
+function deleteRecord(id){state.records=state.records.filter(r=>r.id!==id);saveState();renderTodayRecords();renderHome()}
+function clearToday(){if(!confirm('오늘 기록을 모두 삭제할까요?'))return;state.records=state.records.filter(r=>r.date!==getTodayKey());saveState();renderTodayRecords();renderHome()}
+
+// ══════════════════════════════════════════════
+// ── 숙취 예측 ──
+// ══════════════════════════════════════════════
+// 소주환산 병수 + 컨디션 → 숙취 점수(0~100), 개인 민감도 반영
+function predictHangoverScore(sojuEquiv,condition){
+  let score=sojuEquiv*23; // 소주 약 2.2병 ≈ 50점
+  const condMult={최상:0.9,보통:1.0,피곤:1.15,공복:1.35}[condition]||1.0;
+  score*=condMult;
+  score*=(state.hangoverSensitivity||1.0);
+  return Math.max(0,Math.min(100,Math.round(score)));
+}
+function hangoverLevel(score){
+  if(score<15)return{label:'쾌적 😄',color:'#4ecdc4',tip:'이 정도면 내일 거뜬해요. 그래도 물 한 잔은 잊지 마세요.'};
+  if(score<35)return{label:'가벼움 🙂',color:'#7bd88f',tip:'약간 나른할 수 있어요. 자기 전 물 2잔이면 충분해요.'};
+  if(score<55)return{label:'보통 😪',color:'#ff9500',tip:'내일 오전이 살짝 힘들 수 있어요. 물·이온음료·꿀물 준비!'};
+  if(score<78)return{label:'심함 🤕',color:'#ff6584',tip:'숙취 가능성 높음. 자기 전 충분한 수분 + 가벼운 안주로 마무리하세요.'};
+  return{label:'매우 심함 🤢',color:'#ff453a',tip:'내일 많이 힘들어요. 지금이라도 페이스 조절하고 물을 많이 드세요.'};
+}
+// 모닝 컨디션 → 점수 (역산용)
+const MORNING_SCORE={개운:8,보통:32,약간숙취:58,심한숙취:85};
+function logMorning(level){
+  const yKey=getYesterdayKey();
+  const yRecs=state.records.filter(r=>r.date===yKey);
+  const predicted=yRecs.length?predictHangoverScore(yRecs.reduce((s,r)=>s+(r.mySojuEquiv||0),0),yRecs[yRecs.length-1].condition):null;
+  state.morningLogs[yKey]={actual:level,actualScore:MORNING_SCORE[level],predicted,ts:Date.now()};
+  // 개인 민감도 보정: 예측 대비 실제가 높으면 민감도 ↑
+  if(predicted!=null&&predicted>5){
+    const ratio=MORNING_SCORE[level]/predicted;
+    const blended=(state.hangoverSensitivity*0.7)+(state.hangoverSensitivity*ratio*0.3);
+    state.hangoverSensitivity=Math.max(0.5,Math.min(2.0,blended));
+  }
+  saveState();
+  showToast('기록했어요! 숙취 예측이 더 정확해질 거예요 ☀️');
+  renderMorningCheckin();renderInsight();
+}
+function renderMorningCheckin(){
+  const sec=document.getElementById('morning-checkin-section');
+  if(!state.reminders.morning){sec.style.display='none';return}
+  const yKey=getYesterdayKey();
+  const yRecs=state.records.filter(r=>r.date===yKey);
+  // 어제 술 기록이 있고, 아직 모닝로그 없을 때만
+  if(yRecs.length&&!state.morningLogs[yKey]){
+    const soju=yRecs.reduce((s,r)=>s+(r.mySojuEquiv||0),0);
+    document.getElementById('morning-checkin-sub').textContent=`어제 소주 환산 ${soju.toFixed(1)}병 마셨어요. 오늘 아침 컨디션은 어떤가요?`;
+    sec.style.display='block';
+  }else sec.style.display='none';
+}
+
+// ══════════════════════════════════════════════
+// ── 실시간 케어 ──
+// ══════════════════════════════════════════════
+function renderCareCard(bac,driveH){
+  const sec=document.getElementById('care-section');
+  const wrap=document.getElementById('care-card-wrap');
+  if(!state.reminders.care||bac<0.01){sec.style.display='none';return}
+  let cls,title,msg,showCall=false;
+  if(bac<0.03){cls='safe';title='💧 가볍게 즐기는 중';msg='아직 여유 있어요. 중간중간 물 한 잔씩 마시면 내일이 편해요.'}
+  else if(bac<0.05){cls='warn';title='💧 수분 보충할 시간';msg='지금 물 한 잔 마시기 딱 좋은 타이밍! 페이스를 조금 늦춰보세요.'}
+  else if(bac<0.08){cls='danger';title='🚖 운전은 절대 금지';msg=`혈중알코올농도가 높아요. 운전 가능까지 약 ${driveH.toFixed(1)}시간. 대리·택시를 부르세요.`;showCall=true}
+  else{cls='danger';title='⚠️ 충분히 마셨어요';msg=`만취 상태에 가까워요. 물을 많이 마시고, 귀가는 대리·택시로! 운전 가능까지 약 ${driveH.toFixed(1)}시간.`;showCall=true}
+  wrap.innerHTML=`<div class="care-card ${cls}">
+    <div class="care-title">${title}</div>
+    <div class="care-msg">${msg}</div>
+    <span class="water-pill">💧 물 마시기 리마인더 ON</span>
+    ${showCall?`<div class="care-actions">
+      <a class="care-btn primary" href="kakaotaxi://launch" onclick="callTaxi(event)">🚖 택시 부르기</a>
+      <a class="care-btn secondary" href="tel:1577" onclick="return true">📞 대리운전</a>
+    </div>`:''}
+  </div>`;
+  sec.style.display='block';
+}
+function callTaxi(e){
+  // 카카오T 앱 없으면 웹으로 폴백
+  setTimeout(()=>{window.location.href='https://map.kakao.com/?map_type=TYPE_MAP&q=택시';},400);
+}
+
+// ══════════════════════════════════════════════
+// ── 목표 알림 배너 ──
+// ══════════════════════════════════════════════
+function renderGoalAlert(){
+  const sec=document.getElementById('goal-alert-section');
+  const banner=document.getElementById('goal-alert-banner');
+  if(!state.reminders.goalAlert){sec.style.display='none';return}
+  const goal=state.monthlyGoal;
+  if(!(goal.value>0&&goal.type==='bottle')){sec.style.display='none';return}
+  const monthTotal=getMonthTotalSoju(getMonthKey(new Date()));
+  const pct=(monthTotal/goal.value)*100;
+  if(pct<80){sec.style.display='none';return}
+  let bg,border,color,icon,text;
+  if(pct<100){bg='rgba(255,149,0,0.12)';border='var(--orange)';color='var(--orange)';icon='⚡';text=`이번 달 목표의 <b>${Math.round(pct)}%</b>에 도달했어요. 남은 ${(goal.value-monthTotal).toFixed(1)}병, 페이스 조절해봐요!`}
+  else{bg='rgba(255,69,58,0.12)';border='var(--red)';color='var(--red)';icon='🌱';text=`이번 달 목표(${goal.value}병)를 넘었어요. 다음 달엔 더 잘할 수 있어요. 오늘은 쉬어가는 건 어때요?`}
+  banner.innerHTML=`<div class="status-msg" style="background:${bg};border-color:${border};color:${color};margin:0;display:flex;gap:8px;align-items:flex-start"><span style="font-size:16px">${icon}</span><span style="line-height:1.5">${text}</span></div>`;
+  sec.style.display='block';
+}
+
+// ══════════════════════════════════════════════
+// ── 건강 인사이트 ──
+// ══════════════════════════════════════════════
+function renderInsight(){
+  const now=new Date();
+  const thisKey=getMonthKey(now);
+  const lastDate=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const lastKey=getMonthKey(lastDate);
+  const thisTotal=getMonthTotalSoju(thisKey);
+  const lastTotal=getMonthTotalSoju(lastKey);
+  const thisDays=getMonthDrinkDays(thisKey);
+  const lastDays=getMonthDrinkDays(lastKey);
+  const icon=document.getElementById('insight-icon');
+  const headline=document.getElementById('insight-headline');
+  const sub=document.getElementById('insight-sub');
+  const rows=document.getElementById('insight-rows');
+
+  if(!state.records.length){
+    icon.textContent='📈';icon.style.background='rgba(108,99,255,0.15)';
+    headline.textContent='데이터가 쌓이면 분석을 보여드려요';
+    sub.textContent='며칠만 기록해보세요';
+    rows.innerHTML='';
     return;
   }
 
-  const el = document.getElementById('quote-text');
-  el.innerHTML = '<span class="quote-spinner"></span>';
-
-  const cat = QUOTE_CATEGORIES[Math.floor(Math.random() * QUOTE_CATEGORIES.length)];
-  const prompt = `당신은 음주 자제력과 자기계발을 돕는 앱의 동기부여 코치입니다. 
-오늘의 주제: ${cat}
-짧고 강렬한 한국어 명언이나 동기부여 문구를 딱 1개만 만들어주세요. 
-조건:
-- 술을 악으로 보거나 금주를 강요하지 않을 것
-- 자제력, 절제, 자기계발, 성장에 초점
-- 2~3문장 이내로 짧고 임팩트 있게
-- 문구만 출력하고 다른 설명은 하지 말 것`;
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 200,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const data = await res.json();
-    const text = data.content?.[0]?.text?.trim() || '';
-    if (text) {
-      state.quoteCache = { date: today, text, category: cat };
-      saveState();
-      el.textContent = text;
-      document.getElementById('quote-card').querySelector('.quote-label').textContent = cat;
-    } else throw new Error('empty');
-  } catch(e) {
-    // Fallback quotes
-    const fallbacks = [
-      { t: "진짜 강한 사람은 멈출 줄 아는 사람이다. 자제력은 가장 강력한 근육이야.", c: "자제력" },
-      { t: "오늘의 절제가 내일의 자유를 만든다. 나를 위한 선택을 하자.", c: "자기계발" },
-      { t: "즐기되 지배당하지 말자. 삶의 주인공은 항상 나여야 한다.", c: "마음챙김" },
-      { t: "기분 좋은 저녁이 기분 좋은 아침을 보장하지는 않는다. 미래의 나를 챙기자.", c: "건강한 삶" },
-      { t: "절제는 포기가 아니라, 더 큰 것을 위한 선택이다.", c: "절제의 지혜" },
-      { t: "술자리를 즐기는 건 OK. 술에 끌려다니는 건 NO. 차이는 의식이다.", c: "자제력" },
-    ];
-    const fb = fallbacks[Math.floor(Math.random() * fallbacks.length)];
-    state.quoteCache = { date: today, text: fb.t, category: fb.c };
-    saveState();
-    el.textContent = fb.t;
-    document.getElementById('quote-card').querySelector('.quote-label').textContent = fb.c;
+  // 헤드라인: 지난달 대비
+  if(lastTotal>0){
+    const diff=thisTotal-lastTotal;
+    const pctChange=Math.round(Math.abs(diff/lastTotal)*100);
+    if(diff<-0.1){icon.textContent='🎉';icon.style.background='rgba(78,205,196,0.18)';headline.innerHTML=`지난달보다 <span style="color:var(--green)">${pctChange}% 줄었어요</span>`;sub.textContent='훌륭한 절제력이에요. 이 흐름을 이어가요!';}
+    else if(diff>0.1){icon.textContent='📈';icon.style.background='rgba(255,149,0,0.18)';headline.innerHTML=`지난달보다 <span style="color:var(--orange)">${pctChange}% 늘었어요</span>`;sub.textContent='조금만 페이스를 늦춰볼까요?';}
+    else{icon.textContent='⚖️';icon.style.background='rgba(108,99,255,0.18)';headline.textContent='지난달과 비슷한 페이스예요';sub.textContent='꾸준히 관리하고 있어요';}
+  }else{
+    icon.textContent='🌟';icon.style.background='rgba(108,99,255,0.18)';
+    headline.textContent='이번 달 기록을 쌓는 중';
+    sub.textContent='다음 달이 되면 비교 분석을 보여드려요';
   }
-}
 
-// ═══════════════════════════════════════════════
-// BAC CALCULATION (Widmark formula) — 혼합음주 지원
-// ═══════════════════════════════════════════════
-function calcBAC(records) {
-  const now = Date.now();
-  let bac = 0;
-  for (const r of records) {
-    let totalAlcoholG = 0;
-    if (r.drinkItems && r.drinkItems.length) {
-      for (const item of r.drinkItems) {
-        totalAlcoholG += getItemAlcoholMl(item) * 0.789 / (r.people || 1);
-      }
-    } else {
-      const info = DRINK_INFO[r.drinkType] || DRINK_INFO['소주'];
-      const ml = info.units[info.defaultUnit].ml * (r.qty||0) * info.defaultAbv;
-      totalAlcoholG = ml * 0.789;
-    }
-    const r_factor = state.profile.gender === 'male' ? 0.7 : 0.6;
-    let baseBac = (totalAlcoholG / (state.profile.weight * 1000 * r_factor)) * 100;
-    const condMultipliers = { 최상:1.0, 보통:1.1, 피곤:1.2, 공복:1.35 };
-    baseBac *= (condMultipliers[r.condition] || 1.0);
-    const hoursElapsed = (now - r.timestamp) / 3600000;
-    bac += Math.max(0, baseBac - 0.015 * hoursElapsed);
+  // 주요 지표들
+  const weeklyAvg=thisDays>0?(thisTotal/Math.max(1,Math.ceil(now.getDate()/7))):0;
+  const soberStreak=calcSoberStreak();
+  // 평균 숙취(모닝로그)
+  const logs=Object.values(state.morningLogs);
+  const avgHangover=logs.length?Math.round(logs.reduce((s,l)=>s+(l.actualScore||0),0)/logs.length):null;
+  rows.innerHTML=`
+    <div class="insight-row"><span class="insight-row-label">이번 달 음주량</span><span class="insight-row-val">${thisTotal.toFixed(1)}병 <span style="color:var(--text3);font-weight:400">(지난달 ${lastTotal.toFixed(1)}병)</span></span></div>
+    <div class="insight-row"><span class="insight-row-label">이번 달 음주일</span><span class="insight-row-val">${thisDays}일 <span style="color:var(--text3);font-weight:400">(지난달 ${lastDays}일)</span></span></div>
+    <div class="insight-row"><span class="insight-row-label">현재 금주 연속</span><span class="insight-row-val" style="color:var(--green)">${soberStreak}일째 🔥</span></div>
+    ${avgHangover!=null?`<div class="insight-row"><span class="insight-row-label">평균 숙취 강도</span><span class="insight-row-val">${hangoverLevel(avgHangover).label}</span></div>`:''}
+  `;
+}
+// 마지막 음주일 이후 며칠 지났는지 (금주 연속)
+function calcSoberStreak(){
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const key=getDateKeyOffset(-i);
+    const has=state.records.some(r=>r.date===key);
+    if(i===0&&has)return 0; // 오늘 마셨으면 0
+    if(has)break;
+    streak++;
   }
-  return Math.max(0, bac);
+  return streak;
 }
 
-function driveTimeHours(bac) {
-  return bac > 0.03 ? (bac - 0.03) / 0.015 : 0;
-}
-
-// ═══════════════════════════════════════════════
-// TODAY'S RECORDS HELPERS
-// ═══════════════════════════════════════════════
-function getTodayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-
-function getTodayRecords() {
-  const key = getTodayKey();
-  return state.records.filter(r => r.date === key);
-}
-
-function getTodayTotalSoju() {
-  // 신규 레코드: mySojuEquiv 저장됨 / 구 레코드: toSojuBottles 환산
-  return getTodayRecords().reduce((s, r) => {
-    if (r.mySojuEquiv !== undefined) return s + r.mySojuEquiv;
-    return s + toSojuBottles(r.drinkType || '소주', r.qty || 0);
-  }, 0);
-}
-
-function getMonthKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
-}
-
-function getMonthRecords(monthKey) {
-  return state.records.filter(r => r.date.startsWith(monthKey));
-}
-
-function getMonthTotalSoju(monthKey) {
-  return getMonthRecords(monthKey).reduce((s, r) => {
-    if (r.mySojuEquiv !== undefined) return s + r.mySojuEquiv;
-    return s + toSojuBottles(r.drinkType || '소주', r.qty || 0);
-  }, 0);
-}
-
-function getMonthDrinkDays(monthKey) {
-  const days = new Set(getMonthRecords(monthKey).map(r => r.date));
-  return days.size;
-}
-
-// ═══════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // RENDER: HOME
-// ═══════════════════════════════════════════════
-function renderHome() {
-  const now = new Date();
-  document.getElementById('today-date-badge').textContent =
-    `${now.getMonth()+1}월 ${now.getDate()}일 ${['일','월','화','수','목','금','토'][now.getDay()]}`;
-
-  const todayRecs = getTodayRecords();
-  const totalSoju = getTodayTotalSoju();  // 이미 내 몫 소주 환산
-
-  // 주량 설정을 소주 환산으로 변환
-  const limitType = state.dailyLimit.type;
-  const limitQty  = state.dailyLimit.amount;
-  const limitInfo = DRINK_INFO[limitType] || DRINK_INFO['소주'];
-  const limitAlcoholMl = limitInfo.units[limitInfo.defaultUnit].ml * limitQty * limitInfo.defaultAbv;
-  const limitInSoju = alcoholMlToSoju(limitAlcoholMl);
-
-  const limit = limitQty;
-  const pct   = limitInSoju > 0 ? Math.min(150, (totalSoju / limitInSoju) * 100) : 0;
-  const bac   = calcBAC(todayRecs);
-
-  // 표시: 소주 환산 병 수
-  document.getElementById('home-today-amount').textContent = totalSoju.toFixed(1);
-  document.getElementById('home-today-unit').textContent = '병(소주환산)';
-  document.getElementById('home-limit-pct').textContent = `주량의 ${Math.round(pct)}%`;
-  document.getElementById('home-limit-label').textContent = limitInSoju > 0 ? `주량 ${limitInSoju.toFixed(1)}병` : '주량 미설정';
-  document.getElementById('home-max-label').textContent = `${limitInSoju.toFixed(1)}병`;
-
-  const bacEl = document.getElementById('home-bac');
-  bacEl.textContent = bac.toFixed(3);
-  bacEl.className = 'bac-val ' + (bac < 0.03 ? 'bac-safe' : bac < 0.08 ? 'bac-warn' : 'bac-danger');
-  document.getElementById('home-bac-status').textContent =
-    bac === 0 ? '맑음' : bac < 0.03 ? '미미한 영향' : bac < 0.05 ? '주의' : bac < 0.08 ? '음주 상태' : '만취';
-
-  const prog = document.getElementById('home-progress');
-  prog.style.width = pct + '%';
-  prog.className = 'progress-fill ' + (pct < 70 ? 'progress-safe' : pct < 100 ? 'progress-warn' : 'progress-danger');
-
-  const cond = todayRecs.length ? todayRecs[todayRecs.length-1].condition : '최상';
-  const condMap = { 최상:'최상 💪', 보통:'보통 😐', 피곤:'피곤 😴', 공복:'공복 ⚠️' };
-  document.getElementById('home-condition').textContent = condMap[cond] || '최상 💪';
-
-  const driveH = driveTimeHours(bac);
-  document.getElementById('home-drive-time').textContent = bac <= 0.03 ? '지금 가능' : `약 ${driveH.toFixed(1)}시간 후`;
-
-  const people = todayRecs.length ? todayRecs[todayRecs.length-1].people : 1;
-  document.getElementById('home-people').textContent = `${people}명`;
-
-  // Monthly summary
-  const monthKey = getMonthKey(now);
-  const monthTotal = getMonthTotalSoju(monthKey);
-  const goal = state.monthlyGoal;
-  const monthName = `${now.getMonth()+1}월`;
-  document.getElementById('monthly-month-title').textContent = `${monthName} 현황`;
-
-  const msUsed = document.getElementById('ms-used');
-  msUsed.textContent = monthTotal.toFixed(1);
-
-  if (goal.value > 0 && goal.type === 'bottle') {
-    const remain = goal.value - monthTotal;
-    const msLeft = document.getElementById('ms-left');
-    msLeft.textContent = remain >= 0 ? remain.toFixed(1) : '초과';
-    msLeft.className = 'monthly-stat-val ' + (remain >= 0 ? 'ok' : 'over');
-    const mpct = Math.min(100, (monthTotal / goal.value) * 100);
-    document.getElementById('monthly-progress-bar').style.width = mpct + '%';
-    document.getElementById('monthly-progress-bar').className = 'progress-fill ' + (mpct < 80 ? 'progress-safe' : mpct < 100 ? 'progress-warn' : 'progress-danger');
-    document.getElementById('monthly-goal-label').textContent = `목표 ${goal.value}병`;
-    document.getElementById('home-monthly-pct').textContent = Math.round(mpct) + '%';
-  } else {
-    document.getElementById('ms-left').textContent = '—';
-    document.getElementById('monthly-progress-bar').style.width = '0%';
-    document.getElementById('monthly-goal-label').textContent = '목표 없음';
-    document.getElementById('home-monthly-pct').textContent = '목표 없음';
-  }
-
-  const drinkDays = getMonthDrinkDays(monthKey);
-  document.getElementById('ms-days').textContent = drinkDays;
-
-  // Days calendar grid
-  renderDaysGrid(now, monthKey);
+// ══════════════════════════════════════════════
+function renderHome(){
+  const now=new Date();
+  document.getElementById('today-date-badge').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${['일','월','화','수','목','금','토'][now.getDay()]}`;
+  const todayRecs=getTodayRecords();const totalSoju=getTodayTotalSoju();
+  const limitInfo=DRINK_INFO[state.dailyLimit.type]||DRINK_INFO['소주'];
+  const limitAlcoholMl=limitInfo.units[limitInfo.defaultUnit].ml*state.dailyLimit.amount*limitInfo.defaultAbv;
+  const limitInSoju=alcoholMlToSoju(limitAlcoholMl);
+  const pct=limitInSoju>0?Math.min(150,(totalSoju/limitInSoju)*100):0;
+  const bac=calcBAC(todayRecs);
+  document.getElementById('home-today-amount').textContent=totalSoju.toFixed(1);
+  document.getElementById('home-limit-pct').textContent=`주량의 ${Math.round(pct)}%`;
+  document.getElementById('home-limit-label').textContent=limitInSoju>0?`주량 ${limitInSoju.toFixed(1)}병`:'주량 미설정';
+  document.getElementById('home-max-label').textContent=`${limitInSoju.toFixed(1)}병`;
+  const bacEl=document.getElementById('home-bac');bacEl.textContent=bac.toFixed(3);
+  bacEl.className='bac-val '+(bac<.03?'bac-safe':bac<.08?'bac-warn':'bac-danger');
+  document.getElementById('home-bac-status').textContent=bac===0?'맑음':bac<.03?'미미한 영향':bac<.05?'주의':bac<.08?'음주 상태':'만취';
+  const prog=document.getElementById('home-progress');prog.style.width=pct+'%';
+  prog.className='progress-fill '+(pct<70?'progress-safe':pct<100?'progress-warn':'progress-danger');
+  const cond=todayRecs.length?todayRecs[todayRecs.length-1].condition:'최상';
+  document.getElementById('home-condition').textContent={최상:'최상 💪',보통:'보통 😐',피곤:'피곤 😴',공복:'공복 ⚠️'}[cond]||'최상 💪';
+  const driveH=driveTimeHours(bac);document.getElementById('home-drive-time').textContent=bac<=.03?'지금 가능':`약 ${driveH.toFixed(1)}시간 후`;
+  const lastRec=todayRecs.length?todayRecs[todayRecs.length-1]:null;
+  const peopleEl=document.getElementById('home-people');
+  if(lastRec&&lastRec.peopleRounds&&lastRec.peopleRounds.length){peopleEl.textContent=lastRec.peopleRounds.map(r=>`${r.roundNum}차 ${r.people}명`).join(' → ');peopleEl.style.fontSize='12px'}
+  else{peopleEl.textContent=lastRec?lastRec.people:'1명';peopleEl.style.fontSize='16px'}
+  // 홈 상단 "이번 달 목표" 표시는 항상 현재 달 기준
+  const curKey=getMonthKey(now);const curTotal=getMonthTotalSoju(curKey);const goal=state.monthlyGoal;
+  if(goal.value>0&&goal.type==='bottle'){
+    document.getElementById('home-monthly-pct').textContent=Math.round(Math.min(100,(curTotal/goal.value)*100))+'%';
+  }else{document.getElementById('home-monthly-pct').textContent='목표 없음'}
+  renderMonthlyCard();
+  renderCareCard(bac,driveH);
+  renderGoalAlert();
+  renderMorningCheckin();
+  renderInsight();
+}
+// 캘린더: 보고 있는 달 오프셋 (0=이번달, -1=전달...). 최대 36개월 과거 + 12개월 미래
+let calViewOffset=0;
+function changeCalMonth(delta){
+  calViewOffset=Math.max(-36,Math.min(12,calViewOffset+delta));
+  renderMonthlyCard();
+}
+function renderMonthlyCard(){
+  const now=new Date();
+  const viewDate=new Date(now.getFullYear(),now.getMonth()+calViewOffset,1);
+  const monthKey=getMonthKey(viewDate);
+  const isCurrent=calViewOffset===0;
+  const monthTotal=getMonthTotalSoju(monthKey);
+  const goal=state.monthlyGoal;
+  document.getElementById('monthly-month-title').textContent=`${viewDate.getFullYear()}.${String(viewDate.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('ms-used').textContent=monthTotal.toFixed(1);
+  // 네비 버튼 활성/비활성
+  document.getElementById('cal-prev').disabled=calViewOffset<=-36;
+  document.getElementById('cal-next').disabled=calViewOffset>=12;
+  if(goal.value>0&&goal.type==='bottle'){
+    const remain=goal.value-monthTotal;const msLeft=document.getElementById('ms-left');
+    msLeft.textContent=remain>=0?remain.toFixed(1):'초과';msLeft.className='monthly-stat-val '+(remain>=0?'ok':'over');
+    const mpct=Math.min(100,(monthTotal/goal.value)*100);
+    document.getElementById('monthly-progress-bar').style.width=mpct+'%';
+    document.getElementById('monthly-progress-bar').className='progress-fill '+(mpct<80?'progress-safe':mpct<100?'progress-warn':'progress-danger');
+    document.getElementById('monthly-goal-label').textContent=`목표 ${goal.value}병`;
+  }else{document.getElementById('ms-left').textContent='—';document.getElementById('monthly-progress-bar').style.width='0%';document.getElementById('monthly-goal-label').textContent='목표 없음'}
+  document.getElementById('ms-days').textContent=getMonthDrinkDays(monthKey);
+  renderDaysGrid(viewDate,monthKey,isCurrent?now.getDate():-1);
+}
+function renderDaysGrid(viewDate,monthKey,todayDate){
+  const grid=document.getElementById('monthly-days-grid');
+  const year=viewDate.getFullYear(),month=viewDate.getMonth();
+  const daysInMonth=new Date(year,month+1,0).getDate();const firstDay=new Date(year,month,1).getDay();
+  const dayMap={};getMonthRecords(monthKey).forEach(r=>{const d=parseInt(r.date.split('-')[2]);dayMap[d]=(dayMap[d]||0)+(r.mySojuEquiv!==undefined?r.mySojuEquiv:toSojuBottles(r.drinkType||'소주',r.qty||0))});
+  let html='';for(let i=0;i<firstDay;i++)html+='<div class="day-dot empty"></div>';
+  for(let d=1;d<=daysInMonth;d++){const isToday=d===todayDate;const amt=dayMap[d]||0;const cls=isToday?'today':amt===0?'none':amt<1?'light':amt<2?'moderate':'heavy';html+=`<div class="day-dot ${cls}">${d}</div>`}
+  grid.innerHTML=html;
 }
 
-function renderDaysGrid(now, monthKey) {
-  const grid = document.getElementById('monthly-days-grid');
-  const year = now.getFullYear(), month = now.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDay = new Date(year, month, 1).getDay();
-
-  // aggregate by day
-  const dayMap = {};
-  getMonthRecords(monthKey).forEach(r => {
-    const d = parseInt(r.date.split('-')[2]);
-    const soju = r.mySojuEquiv !== undefined
-      ? r.mySojuEquiv
-      : toSojuBottles(r.drinkType || '소주', r.qty || 0);
-    dayMap[d] = (dayMap[d] || 0) + soju;
-  });
-
-  let html = '';
-  for (let i = 0; i < firstDay; i++) html += '<div class="day-dot empty"></div>';
-  for (let d = 1; d <= daysInMonth; d++) {
-    const isToday = d === now.getDate();
-    const amt = dayMap[d] || 0;
-    let cls = isToday ? 'today' : amt === 0 ? 'none' : amt < 1 ? 'light' : amt < 2 ? 'moderate' : 'heavy';
-    html += `<div class="day-dot ${cls}">${d}</div>`;
+// ══════════════════════════════════════════════
+// RENDER: GOAL
+// ══════════════════════════════════════════════
+function renderGoal(){
+  const now=new Date();const monthKey=getMonthKey(now);
+  document.getElementById('goal-month-badge').textContent=`${now.getFullYear()}년 ${now.getMonth()+1}월`;
+  const monthTotal=getMonthTotalSoju(monthKey);const drinkDays=getMonthDrinkDays(monthKey);const goal=state.monthlyGoal;
+  document.getElementById('goal-used').textContent=monthTotal.toFixed(1);
+  let pct=0,statusText='목표를 설정해보세요!',statusColor='var(--text2)',ringColor='var(--accent)';
+  if(goal.value>0){
+    if(goal.type==='bottle'){pct=Math.min(100,(monthTotal/goal.value)*100);const remain=goal.value-monthTotal;document.getElementById('goal-limit').textContent=`${goal.value}병`;document.getElementById('goal-remain').textContent=remain>=0?`${remain.toFixed(1)}병`:`${Math.abs(remain).toFixed(1)}병 초과`}
+    else{pct=Math.min(100,(drinkDays/goal.value)*100);document.getElementById('goal-limit').textContent=`${goal.value}일`;document.getElementById('goal-remain').textContent=`${Math.max(0,goal.value-drinkDays)}일 남음`}
+    if(pct<=50){statusText='훌륭해요! 목표를 잘 지키고 있어요 🌟';statusColor='var(--green)';ringColor='var(--green)'}
+    else if(pct<=80){statusText='좋아요! 이 페이스를 유지해봐요 💪';statusColor='var(--accent2)';ringColor='var(--accent2)'}
+    else if(pct<=100){statusText='목표에 가까워지고 있어요. 조금만 더 절제해봐요 ⚡';statusColor='var(--orange)';ringColor='var(--orange)'}
+    else{statusText='이번 달 목표를 초과했어요. 다음 달엔 더 잘할 수 있어요 🌱';statusColor='var(--red)';ringColor='var(--red)'}
+  }else{document.getElementById('goal-limit').textContent='—';document.getElementById('goal-remain').textContent='—'}
+  document.getElementById('goal-pct').textContent=Math.round(pct)+'%';
+  document.getElementById('goal-status-msg').textContent=statusText;document.getElementById('goal-status-msg').style.color=statusColor;
+  const ring=document.getElementById('goal-ring-fill');ring.style.stroke=ringColor;ring.style.strokeDashoffset=351.86*(1-pct/100);
+  renderWeeklyBars(now,monthKey);renderMonthlyHistory();
+  document.getElementById('goal-bottle-input').value=goal.type==='bottle'?goal.value:'';
+  document.getElementById('goal-days-input').value=goal.type==='days'?goal.value:'';
+}
+function renderWeeklyBars(now,monthKey){
+  const year=now.getFullYear(),month=now.getMonth();const daysInMonth=new Date(year,month+1,0).getDate();
+  const weeks=[];let week={label:'1주',total:0};
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${monthKey}-${String(d).padStart(2,'0')}`;
+    const dayRecs=state.records.filter(r=>r.date===dateStr);
+    week.total+=dayRecs.reduce((s,r)=>s+(r.mySojuEquiv!==undefined?r.mySojuEquiv:toSojuBottles(r.drinkType||'소주',r.qty||0)),0);
+    if(d%7===0||d===daysInMonth){weeks.push({...week});const wn=Math.ceil(d/7)+1;week={label:`${wn}주`,total:0}}
   }
-  grid.innerHTML = html;
+  const maxTotal=Math.max(...weeks.map(w=>w.total),.1);
+  document.getElementById('weekly-bars').innerHTML=weeks.map(w=>{const h=Math.round((w.total/maxTotal)*68);const color=w.total<2?'var(--green)':w.total<4?'var(--orange)':'var(--red)';return`<div class="weekly-bar-wrap"><span style="font-size:10px;color:var(--text3);margin-bottom:4px">${w.total>0?w.total.toFixed(1):''}</span><div class="weekly-bar" style="height:${h}px;background:${color}"></div></div>`}).join('');
+  document.getElementById('weekly-bar-labels').innerHTML=weeks.map(w=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--text3)">${w.label}</div>`).join('');
+}
+function renderMonthlyHistory(){
+  const el=document.getElementById('monthly-history-list');const now=new Date();
+  let months=[];for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(getMonthKey(d))}
+  months=months.filter(m=>getMonthRecords(m).length>0);
+  if(!months.length){el.innerHTML='<div class="empty-msg">기록이 쌓이면 여기에 표시돼요 📊</div>';return}
+  el.innerHTML=months.map(m=>{const[y,mo]=m.split('-');const total=getMonthTotalSoju(m).toFixed(1);const days=getMonthDrinkDays(m);const goal=state.monthlyGoal;let pctTxt='—';if(goal.value>0&&goal.type==='bottle'){const p=Math.min(100,(parseFloat(total)/goal.value)*100);pctTxt=Math.round(p)+'%'}return`<div class="hist-item"><div><div class="hist-date">${y}년 ${parseInt(mo)}월</div><div style="font-size:12px;color:var(--text2);margin-top:2px">음주일 ${days}일</div></div><div style="text-align:right"><div class="hist-bac">${total}병</div><div style="font-size:11px;color:var(--text3)">목표달성 ${pctTxt}</div></div></div>`}).join('');
 }
 
-// ═══════════════════════════════════════════════
-// RENDER: GOAL PAGE
-// ═══════════════════════════════════════════════
-function renderGoal() {
-  const now = new Date();
-  const monthKey = getMonthKey(now);
-  document.getElementById('goal-month-badge').textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월`;
-
-  const monthTotal = getMonthTotalSoju(monthKey);
-  const drinkDays = getMonthDrinkDays(monthKey);
-  const goal = state.monthlyGoal;
-
-  document.getElementById('goal-used').textContent = monthTotal.toFixed(1);
-
-  let pct = 0, statusText = '목표를 설정해보세요!', statusColor = 'var(--text2)';
-  let ringColor = 'var(--accent)';
-
-  if (goal.value > 0) {
-    if (goal.type === 'bottle') {
-      pct = Math.min(100, (monthTotal / goal.value) * 100);
-      const remain = goal.value - monthTotal;
-      document.getElementById('goal-limit').textContent = `${goal.value}병`;
-      document.getElementById('goal-remain').textContent = remain >= 0 ? `${remain.toFixed(1)}병` : `${Math.abs(remain).toFixed(1)}병 초과`;
-    } else {
-      pct = Math.min(100, (drinkDays / goal.value) * 100);
-      document.getElementById('goal-limit').textContent = `${goal.value}일`;
-      document.getElementById('goal-remain').textContent = `${Math.max(0, goal.value - drinkDays)}일 남음`;
-    }
-
-    if (pct <= 50) { statusText = '훌륭해요! 목표를 잘 지키고 있어요 🌟'; statusColor = 'var(--green)'; ringColor = 'var(--green)'; }
-    else if (pct <= 80) { statusText = '좋아요! 이 페이스를 유지해봐요 💪'; statusColor = 'var(--accent2)'; ringColor = 'var(--accent2)'; }
-    else if (pct <= 100) { statusText = '목표에 가까워지고 있어요. 조금만 더 절제해봐요 ⚡'; statusColor = 'var(--orange)'; ringColor = 'var(--orange)'; }
-    else { statusText = '이번 달 목표를 초과했어요. 다음 달엔 더 잘할 수 있어요 🌱'; statusColor = 'var(--red)'; ringColor = 'var(--red)'; }
-  } else {
-    document.getElementById('goal-limit').textContent = '—';
-    document.getElementById('goal-remain').textContent = '—';
-  }
-
-  document.getElementById('goal-pct').textContent = Math.round(pct) + '%';
-  document.getElementById('goal-status-msg').textContent = statusText;
-  document.getElementById('goal-status-msg').style.color = statusColor;
-
-  // Ring animation
-  const ring = document.getElementById('goal-ring-fill');
-  const circumference = 351.86;
-  ring.style.stroke = ringColor;
-  ring.style.strokeDashoffset = circumference * (1 - pct / 100);
-
-  // Weekly bars
-  renderWeeklyBars(now, monthKey);
-
-  // Monthly history
-  renderMonthlyHistory();
-
-  // Pre-fill goal inputs
-  document.getElementById('goal-bottle-input').value = goal.type === 'bottle' ? goal.value : '';
-  document.getElementById('goal-days-input').value = goal.type === 'days' ? goal.value : '';
-}
-
-function renderWeeklyBars(now, monthKey) {
-  const year = now.getFullYear(), month = now.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  // Aggregate weekly totals
-  const weeks = [];
-  let week = { label: '1주', total: 0 };
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${monthKey}-${String(d).padStart(2,'0')}`;
-    const dayRecs = state.records.filter(r => r.date === dateStr);
-    week.total += dayRecs.reduce((s, r) => {
-      if (r.mySojuEquiv !== undefined) return s + r.mySojuEquiv;
-      return s + toSojuBottles(r.drinkType || '소주', r.qty || 0);
-    }, 0);
-    if (d % 7 === 0 || d === daysInMonth) {
-      weeks.push({ ...week });
-      const wn = Math.ceil(d / 7) + 1;
-      week = { label: `${wn}주`, total: 0 };
-    }
-  }
-
-  const maxTotal = Math.max(...weeks.map(w => w.total), 0.1);
-  const barsEl = document.getElementById('weekly-bars');
-  const labelsEl = document.getElementById('weekly-bar-labels');
-
-  barsEl.innerHTML = weeks.map(w => {
-    const h = Math.round((w.total / maxTotal) * 68);
-    const color = w.total < 2 ? 'var(--green)' : w.total < 4 ? 'var(--orange)' : 'var(--red)';
-    return `<div class="weekly-bar-wrap">
-      <span style="font-size:10px;color:var(--text3);margin-bottom:4px">${w.total > 0 ? w.total.toFixed(1) : ''}</span>
-      <div class="weekly-bar" style="height:${h}px;background:${color}"></div>
-    </div>`;
-  }).join('');
-  labelsEl.innerHTML = weeks.map(w =>
-    `<div style="flex:1;text-align:center;font-size:10px;color:var(--text3)">${w.label}</div>`
-  ).join('');
-}
-
-function renderMonthlyHistory() {
-  const el = document.getElementById('monthly-history-list');
-  const now = new Date();
-  let months = [];
-  for (let i = 0; i < 6; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push(getMonthKey(d));
-  }
-  // only months with records
-  months = months.filter(m => getMonthRecords(m).length > 0);
-  if (!months.length) { el.innerHTML = '<div class="empty-msg">기록이 쌓이면 여기에 표시돼요 📊</div>'; return; }
-
-  el.innerHTML = months.map(m => {
-    const [y, mo] = m.split('-');
-    const total = getMonthTotalSoju(m).toFixed(1);
-    const days = getMonthDrinkDays(m);
-    const goal = state.monthlyGoal;
-    let pctTxt = '—';
-    if (goal.value > 0 && goal.type === 'bottle') {
-      const p = Math.min(100, (parseFloat(total) / goal.value) * 100);
-      pctTxt = Math.round(p) + '%';
-    }
-    return `<div class="hist-item">
-      <div>
-        <div class="hist-date">${y}년 ${parseInt(mo)}월</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">음주일 ${days}일</div>
-      </div>
-      <div style="text-align:right">
-        <div class="hist-bac">${total}병</div>
-        <div style="font-size:11px;color:var(--text3)">목표달성 ${pctTxt}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ═══════════════════════════════════════════════
-// RENDER: HISTORY PAGE
-// ═══════════════════════════════════════════════
-function renderHistory() {
-  const el = document.getElementById('history-list');
-  if (!state.records.length) { el.innerHTML = '<div class="empty-msg">아직 기록이 없어요 🍵</div>'; return; }
-
-  // Group by month
-  const groups = {};
-  [...state.records].reverse().forEach(r => {
-    const mk = r.date.substring(0, 7);
-    if (!groups[mk]) groups[mk] = [];
-    groups[mk].push(r);
-  });
-
-  el.innerHTML = Object.entries(groups).map(([mk, recs]) => {
-    const [y, mo] = mk.split('-');
-    const items = recs.map(r => {
-      const drinkLabel = r.drinkSummary || `${r.drinkType} ${r.qty}${((DRINK_INFO[r.drinkType]||DRINK_INFO['소주']).units[0].label)}`;
-      const sojuEquiv = r.mySojuEquiv !== undefined ? `소주 환산 ${r.mySojuEquiv.toFixed(1)}병` : '';
-      const pct = r.limitPct ? `주량 ${Math.round(r.limitPct)}%` : '';
-      return `<div class="hist-item">
-        <div style="flex:1;min-width:0">
-          <div class="hist-drink" style="word-break:break-all">${drinkLabel}</div>
-          <div class="hist-date">${r.date} · ${r.condition} · ${r.people}명</div>
-          ${sojuEquiv ? `<div style="font-size:11px;color:var(--text3);margin-top:2px">${sojuEquiv}</div>` : ''}
-        </div>
-        <div style="text-align:right;flex-shrink:0;margin-left:10px">
-          ${pct ? `<div class="hist-bac" style="font-size:14px">${pct}</div>` : ''}
-          <div style="font-size:12px;color:var(--text3)">BAC ${r.bac ? r.bac.toFixed(3) : '—'}%</div>
-        </div>
-      </div>`;
+// ══════════════════════════════════════════════
+// RENDER: HISTORY & TODAY
+// ══════════════════════════════════════════════
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!state.records.length){el.innerHTML='<div class="empty-msg">아직 기록이 없어요 🍵</div>';return}
+  const groups={};[...state.records].reverse().forEach(r=>{const mk=r.date.substring(0,7);if(!groups[mk])groups[mk]=[];groups[mk].push(r)});
+  el.innerHTML=Object.entries(groups).map(([mk,recs])=>{
+    const[y,mo]=mk.split('-');
+    const items=recs.map(r=>{
+      const drinkLabel=r.drinkSummary||`${r.drinkType} ${r.qty}병`;
+      const sojuEquiv=r.mySojuEquiv?`소주 환산 ${r.mySojuEquiv.toFixed(1)}병`:'';
+      const pct=r.limitPct?`주량 ${Math.round(r.limitPct)}%`:'';
+      const peopleInfo=r.peopleRounds?r.peopleRounds.map(p=>`${p.roundNum}차 ${p.people}명`).join('→'):r.people;
+      return`<div class="hist-item"><div style="flex:1;min-width:0"><div class="hist-drink" style="word-break:break-all">${drinkLabel}</div><div class="hist-date">${r.date} · ${r.condition} · ${peopleInfo}</div>${sojuEquiv?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${sojuEquiv}</div>`:''}</div><div style="text-align:right;flex-shrink:0;margin-left:10px">${pct?`<div class="hist-bac" style="font-size:14px">${pct}</div>`:''}<div style="font-size:12px;color:var(--text3)">BAC ${r.bac?r.bac.toFixed(3):'—'}%</div></div></div>`;
     }).join('');
-    return `<div class="hist-month-group">
-      <div class="hist-month-title">${y}년 ${parseInt(mo)}월</div>
-      ${items}
-    </div>`;
+    return`<div class="hist-month-group"><div class="hist-month-title">${y}년 ${parseInt(mo)}월</div>${items}</div>`;
+  }).join('');
+}
+function renderTodayRecords(){
+  const el=document.getElementById('today-records');const recs=getTodayRecords();
+  if(!recs.length){el.innerHTML='<div class="empty-msg">아직 기록이 없어요 🍵</div>';return}
+  el.innerHTML=recs.map(r=>{
+    const bac=r.bac||0;const bacClass=bac<.03?'bac-safe':bac<.08?'bac-warn':'bac-danger';
+    const pct=r.limitPct?Math.round(r.limitPct):null;const pctColor=!pct?'var(--text2)':pct<70?'var(--green)':pct<100?'var(--orange)':'var(--red)';
+    const drinkLabel=r.drinkSummary||`${r.drinkType} ${r.qty}병`;const sojuLabel=r.mySojuEquiv?`소주 환산 ${r.mySojuEquiv.toFixed(1)}병`:'';
+    const peopleInfo=r.peopleRounds?r.peopleRounds.map(p=>`${p.roundNum}차 ${p.people}명`).join(' → '):r.people;
+    return`<div class="record-item" style="flex-direction:column;align-items:stretch;gap:10px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:0"><div class="record-drink" style="font-size:14px;word-break:break-all">${drinkLabel}</div><div class="record-meta">${peopleInfo} · ${r.condition} · ${new Date(r.timestamp).toLocaleTimeString('ko',{hour:'2-digit',minute:'2-digit'})}</div>${sojuLabel?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${sojuLabel}</div>`:''}</div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:10px">${pct!==null?`<div style="font-size:18px;font-weight:800;color:${pctColor}">주량 ${pct}%</div>`:''}<button class="delete-btn" onclick="deleteRecord('${r.id}')">×</button></div></div><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct||0)}%;border-radius:3px;background:${pctColor};transition:width .4s"></div></div><div class="record-bac ${bacClass}" style="font-size:14px">BAC ${bac.toFixed(3)}%</div></div></div>`;
   }).join('');
 }
 
-// ═══════════════════════════════════════════════
-// RENDER: TODAY RECORDS (record page)
-// ═══════════════════════════════════════════════
-function renderTodayRecords() {
-  const el = document.getElementById('today-records');
-  const recs = getTodayRecords();
-  if (!recs.length) { el.innerHTML = '<div class="empty-msg">아직 기록이 없어요 🍵</div>'; return; }
+// ══════════════════════════════════════════════
+// GOAL & SETTINGS
+// ══════════════════════════════════════════════
+let goalMode='bottle';
+function selectGoalMode(btn){document.querySelectorAll('.goal-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');goalMode=btn.dataset.mode;document.getElementById('goal-input-bottle').style.display=goalMode==='bottle'?'block':'none';document.getElementById('goal-input-days').style.display=goalMode==='days'?'block':'none'}
+function saveMonthlyGoal(){const val=goalMode==='bottle'?parseFloat(document.getElementById('goal-bottle-input').value):parseInt(document.getElementById('goal-days-input').value);if(isNaN(val)||val<0){showToast('유효한 숫자를 입력해주세요');return}state.monthlyGoal={type:goalMode,value:val};saveState();showToast('목표가 저장됐어요 🎯');renderGoal();renderHome()}
+function loadSettingsUI(){document.getElementById('s-name').value=state.profile.name||'';document.getElementById('s-gender').value=state.profile.gender||'male';document.getElementById('s-weight').value=state.profile.weight||70;document.getElementById('s-drink-base').value=state.dailyLimit.type||'소주';document.getElementById('s-limit').value=state.dailyLimit.amount||2;document.getElementById('s-care-toggle').checked=state.reminders.care;document.getElementById('s-goal-alert-toggle').checked=state.reminders.goalAlert;document.getElementById('s-morning-toggle').checked=state.reminders.morning}
+function saveSettings(){state.profile.name=document.getElementById('s-name').value||'나';state.profile.gender=document.getElementById('s-gender').value;state.profile.weight=parseFloat(document.getElementById('s-weight').value)||70;state.dailyLimit.type=document.getElementById('s-drink-base').value;state.dailyLimit.amount=parseFloat(document.getElementById('s-limit').value)||2;state.reminders.care=document.getElementById('s-care-toggle').checked;state.reminders.goalAlert=document.getElementById('s-goal-alert-toggle').checked;state.reminders.morning=document.getElementById('s-morning-toggle').checked;saveState();showToast('설정이 저장됐어요 ✅');renderHome()}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`masimtable_${getTodayKey()}.json`;a.click()}
+function clearAllData(){if(!confirm('모든 기록을 삭제할까요?'))return;state.records=[];state.quoteCache={date:'',text:'',category:''};state.morningLogs={};state.hangoverSensitivity=1.0;saveState();showToast('초기화 완료');refreshAll()}
 
-  el.innerHTML = recs.map(r => {
-    const bac = r.bac || 0;
-    const bacClass = bac < 0.03 ? 'bac-safe' : bac < 0.08 ? 'bac-warn' : 'bac-danger';
-    const pct = r.limitPct ? Math.round(r.limitPct) : null;
-    const pctColor = !pct ? 'var(--text2)' : pct < 70 ? 'var(--green)' : pct < 100 ? 'var(--orange)' : 'var(--red)';
-    const drinkLabel = r.drinkSummary || `${r.drinkType} ${r.qty}병`;
-    const sojuLabel = r.mySojuEquiv ? `소주 환산 ${r.mySojuEquiv.toFixed(1)}병` : '';
-    return `<div class="record-item" style="flex-direction:column;align-items:stretch;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div style="flex:1;min-width:0">
-          <div class="record-drink" style="font-size:14px;word-break:break-all">${drinkLabel}</div>
-          <div class="record-meta">${r.people}명 · ${r.condition} · ${new Date(r.timestamp).toLocaleTimeString('ko',{hour:'2-digit',minute:'2-digit'})}</div>
-          ${sojuLabel ? `<div style="font-size:11px;color:var(--text3);margin-top:2px">${sojuLabel}</div>` : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:10px">
-          ${pct !== null ? `<div style="font-size:18px;font-weight:800;color:${pctColor}">주량 ${pct}%</div>` : ''}
-          <button class="delete-btn" onclick="deleteRecord('${r.id}')">×</button>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <div style="flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden">
-          <div style="height:100%;width:${Math.min(100,pct||0)}%;border-radius:3px;background:${pctColor};transition:width 0.4s"></div>
-        </div>
-        <div class="record-bac ${bacClass}" style="font-size:14px">BAC ${bac.toFixed(3)}%</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ═══════════════════════════════════════════════
-// FORM STATE — 혼합음주 지원
-// ═══════════════════════════════════════════════
-// drinkItems: [{ type, qty }] — 테이블 위 전체 수량
-let formState = { people: 1, condition: '최상', drinkItems: [] };
-
-
-
-function addDrinkRow(type='소주', qty=1, unitIdx=null, customAbv=null) {
-  const info = DRINK_INFO[type] || DRINK_INFO['소주'];
-  formState.drinkItems.push({
-    type,
-    qty,
-    unitIdx: unitIdx ?? info.defaultUnit,
-    customAbv,       // null = 기본값 사용
-    showDetail: false // 상세 옵션 접힘 여부
-  });
-  renderDrinkList();
-  recalcLive();
-}
-
-function removeDrinkRow(idx) {
-  formState.drinkItems.splice(idx, 1);
-  renderDrinkList();
-  recalcLive();
-}
-
-function changeDrinkType(idx, val) {
-  const info = DRINK_INFO[val] || DRINK_INFO['소주'];
-  formState.drinkItems[idx].type = val;
-  formState.drinkItems[idx].unitIdx = info.defaultUnit;
-  formState.drinkItems[idx].customAbv = null;
-  renderDrinkList();
-  recalcLive();
-}
-
-function changeDrinkUnit(idx, unitIdx) {
-  formState.drinkItems[idx].unitIdx = parseInt(unitIdx);
-  renderDrinkList();
-  recalcLive();
-}
-
-function changeDrinkAbv(idx, val) {
-  const v = parseFloat(val);
-  formState.drinkItems[idx].customAbv = isNaN(v) ? null : Math.min(99, Math.max(0, v)) / 100;
-  recalcLive();
-}
-
-function changeDrinkQty(idx, delta) {
-  formState.drinkItems[idx].qty = Math.max(0.5, Math.round((formState.drinkItems[idx].qty + delta) * 2) / 2);
-  renderDrinkList();
-  recalcLive();
-}
-
-function toggleDetail(idx) {
-  formState.drinkItems[idx].showDetail = !formState.drinkItems[idx].showDetail;
-  renderDrinkList();
-}
-
-function renderDrinkList() {
-  const el = document.getElementById('drink-list-items');
-  if (!formState.drinkItems.length) {
-    el.innerHTML = `<div style="text-align:center;padding:16px 0;color:var(--text3);font-size:13px">아래 버튼으로 술 종류를 추가해주세요</div>`;
-    return;
-  }
-  el.innerHTML = formState.drinkItems.map((item, i) => {
-    const info = DRINK_INFO[item.type] || DRINK_INFO['소주'];
-    const unitIdx = item.unitIdx ?? info.defaultUnit;
-    const currentAbv = item.customAbv != null ? (item.customAbv * 100).toFixed(1) : (info.defaultAbv * 100).toFixed(0);
-    const abvDisplay = item.customAbv != null
-      ? `<span style="color:var(--accent2);font-weight:700">${currentAbv}%</span>`
-      : `<span style="color:var(--text3)">${currentAbv}%</span>`;
-
-    // 단위 선택 옵션
-    const unitOptions = info.units.map((u, ui) =>
-      `<option value="${ui}" ${ui === unitIdx ? 'selected' : ''}>${u.label}</option>`
-    ).join('');
-
-    // 술 종류 옵션
-    const typeOptions = DRINK_TYPES_ALL.map(t =>
-      `<option value="${t}" ${t === item.type ? 'selected' : ''}>${DRINK_EMOJIS[t]||''} ${t}</option>`
-    ).join('');
-
-    // 도수 직접입력 (canCustomAbv인 술종류 + 항상 펼칠 수 있는 옵션)
-    const detailSection = item.showDetail ? `
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
-        ${info.canCustomAbv ? `
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:12px;color:var(--text2);min-width:40px">도수</span>
-          <input type="number" min="0" max="99" step="0.5"
-            value="${(item.customAbv != null ? item.customAbv*100 : info.defaultAbv*100).toFixed(1)}"
-            oninput="changeDrinkAbv(${i}, this.value)"
-            style="flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;
-                   padding:7px 10px;font-size:15px;font-weight:700;color:var(--accent2);outline:none;text-align:center">
-          <span style="font-size:13px;color:var(--text2)">%</span>
-          <button onclick="changeDrinkAbv(${i}, null);renderDrinkList()"
-            style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;white-space:nowrap">기본값</button>
-        </div>` : `<div style="font-size:12px;color:var(--text3);text-align:center">이 술은 도수 고정 (${(info.defaultAbv*100).toFixed(0)}%)</div>`}
-        <div style="display:flex;align-items:center;gap:6px">
-          <span style="font-size:12px;color:var(--text2);min-width:40px">단위</span>
-          <select onchange="changeDrinkUnit(${i}, this.value)"
-            style="flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:8px;
-                   padding:7px 10px;font-size:13px;color:var(--text);outline:none">
-            ${unitOptions}
-          </select>
-        </div>
-        <div style="font-size:11px;color:var(--text3);text-align:center">
-          1${info.units[unitIdx].label} × ${(item.customAbv!=null?item.customAbv:info.defaultAbv)*100}% × ${item.qty} = 순알코올 ${(getItemAlcoholMl(item)).toFixed(1)}ml
-        </div>
-      </div>` : '';
-
-    return `<div class="drink-row" style="flex-direction:column;align-items:stretch;gap:0">
-      <div style="display:flex;align-items:center;gap:8px">
-        <select class="drink-row-select" style="flex:1.2" onchange="changeDrinkType(${i}, this.value)">${typeOptions}</select>
-        <div class="drink-row-qty">
-          <button class="drink-row-btn" onclick="changeDrinkQty(${i}, -0.5)">−</button>
-          <span class="drink-row-num">${item.qty}</span>
-          <span class="drink-row-unit" style="min-width:52px;font-size:11px">${info.units[unitIdx].label}</span>
-          <button class="drink-row-btn" onclick="changeDrinkQty(${i}, 0.5)">+</button>
-        </div>
-        <button onclick="toggleDetail(${i})"
-          style="background:none;border:none;cursor:pointer;color:${item.showDetail?'var(--accent2)':'var(--text3)'};
-                 font-size:11px;white-space:nowrap;padding:4px 2px;flex-shrink:0">
-          ${abvDisplay} ${item.showDetail ? '▲' : '▼'}
-        </button>
-        <button class="drink-row-delete" onclick="removeDrinkRow(${i})">×</button>
-      </div>
-      ${detailSection}
-    </div>`;
-  }).join('');
-}
-
-// 실시간 계산: 테이블 전체 알코올 → 인원 나누기 → 내 몫 → 주량 대비 %
-function calcMyShare() {
-  if (!formState.drinkItems.length) return null;
-  const people = formState.people;
-  let totalAlcoholMl = 0;
-  const breakdown = [];
-
-  for (const item of formState.drinkItems) {
-    const info = DRINK_INFO[item.type] || DRINK_INFO['소주'];
-    const unitIdx = item.unitIdx ?? info.defaultUnit;
-    const abv = item.customAbv != null ? item.customAbv : info.defaultAbv;
-    const alcoholMl = getItemAlcoholMl(item);
-    totalAlcoholMl += alcoholMl;
-    breakdown.push({
-      type: item.type,
-      qty: item.qty,
-      unit: info.units[unitIdx].label,
-      abvPct: (abv * 100).toFixed(1),
-      alcoholMl
-    });
-  }
-
-  const myAlcoholMl = totalAlcoholMl / people;
-  const mySojuEquiv = alcoholMlToSoju(myAlcoholMl);
-
-  // 주량 대비 %
-  const limitType = state.dailyLimit.type;
-  const limitQty  = state.dailyLimit.amount;
-  const limitInfo = DRINK_INFO[limitType] || DRINK_INFO['소주'];
-  const limitAlcoholMl = limitInfo.units[limitInfo.defaultUnit].ml * limitQty * limitInfo.defaultAbv;
-  const limitSoju = alcoholMlToSoju(limitAlcoholMl);
-  const pct = limitSoju > 0 ? (mySojuEquiv / limitSoju) * 100 : 0;
-
-  return { totalAlcoholMl, myAlcoholMl, mySojuEquiv, pct, breakdown, people, limitSoju };
-}
-
-function recalcLive() {
-  const box = document.getElementById('live-calc-box');
-  const result = calcMyShare();
-  if (!result) { box.style.display = 'none'; return; }
-
-  box.style.display = 'block';
-  const { pct, mySojuEquiv, breakdown, people } = result;
-
-  document.getElementById('calc-pct-big').textContent = Math.round(pct);
-  document.getElementById('calc-soju-equiv').textContent = `소주 환산 ${mySojuEquiv.toFixed(2)}병`;
-
-  const bar = document.getElementById('calc-progress-bar');
-  bar.style.width = Math.min(100, pct) + '%';
-  bar.style.background = pct < 70
-    ? 'linear-gradient(90deg,#4ecdc4,#6bffb8)'
-    : pct < 100
-      ? 'linear-gradient(90deg,#ff9500,#ffcc00)'
-      : 'linear-gradient(90deg,#ff453a,#ff9999)';
-
-  const lines = breakdown.map(b => {
-    const myMl = b.alcoholMl / people;
-    const mySoju = alcoholMlToSoju(myMl);
-    return `${DRINK_EMOJIS[b.type]||''} ${b.type} ${b.qty}${b.unit} (${b.abvPct}%) → 내 몫 소주 ${mySoju.toFixed(2)}병`;
-  });
-  lines.push(`<span style="color:var(--accent2);font-weight:700">합계 ${people}명 ÷ → 소주 ${mySojuEquiv.toFixed(2)}병 = 주량 ${Math.round(pct)}%</span>`);
-  document.getElementById('calc-breakdown').innerHTML = lines.join('<br>');
-}
-
-function changePeople(delta) {
-  formState.people = Math.max(1, Math.min(20, formState.people + delta));
-  document.getElementById('people-display').textContent = formState.people;
-  recalcLive();
-}
-
-function selectCond(btn) {
-  document.querySelectorAll('.cond-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  formState.condition = btn.dataset.cond;
-}
-
-function saveRecord() {
-  if (!formState.drinkItems.length) { showToast('술 종류를 먼저 추가해주세요'); return; }
-  const result = calcMyShare();
-  if (!result) return;
-
-  // 저장: 혼합음주 전체를 하나의 세션으로 저장
-  const summary = formState.drinkItems.map(i => {
-    const info = DRINK_INFO[i.type]||DRINK_INFO['소주'];
-    return `${i.type} ${i.qty}${info.units[i.unitIdx??info.defaultUnit].label}`;
-  }).join(' + ');
-  const newRec = {
-    id: Date.now().toString(),
-    date: getTodayKey(),
-    // 혼합음주 저장
-    drinkItems: [...formState.drinkItems],
-    drinkSummary: summary,
-    people: formState.people,
-    condition: formState.condition,
-    timestamp: Date.now(),
-    mySojuEquiv: result.mySojuEquiv,
-    limitPct: result.pct,
-    bac: 0,
-    // 하위 호환 (히스토리 렌더 등)
-    drinkType: formState.drinkItems[0].type,
-    qty: result.mySojuEquiv
-  };
-  state.records.push(newRec);
-  newRec.bac = calcBAC(getTodayRecords());
-  saveState();
-
-  const pctStr = Math.round(result.pct);
-  const color = result.pct < 70 ? '🟢' : result.pct < 100 ? '🟡' : '🔴';
-  showToast(`${color} 주량의 ${pctStr}% 저장완료!`);
-
-  // 폼 리셋
-  formState.drinkItems = [];
-  renderDrinkList();
-  recalcLive();
-  renderTodayRecords();
-  renderHome();
-}
-
-function deleteRecord(id) {
-  state.records = state.records.filter(r => r.id !== id);
-  saveState();
-  renderTodayRecords();
-  renderHome();
-}
-
-function clearToday() {
-  if (!confirm('오늘 기록을 모두 삭제할까요?')) return;
-  const key = getTodayKey();
-  state.records = state.records.filter(r => r.date !== key);
-  saveState();
-  renderTodayRecords();
-  renderHome();
-}
-
-// ═══════════════════════════════════════════════
-// MONTHLY GOAL
-// ═══════════════════════════════════════════════
-let goalMode = 'bottle';
-
-function selectGoalMode(btn) {
-  document.querySelectorAll('.goal-tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  goalMode = btn.dataset.mode;
-  document.getElementById('goal-input-bottle').style.display = goalMode === 'bottle' ? 'block' : 'none';
-  document.getElementById('goal-input-days').style.display = goalMode === 'days' ? 'block' : 'none';
-}
-
-function saveMonthlyGoal() {
-  const val = goalMode === 'bottle'
-    ? parseFloat(document.getElementById('goal-bottle-input').value)
-    : parseInt(document.getElementById('goal-days-input').value);
-  if (isNaN(val) || val < 0) { showToast('유효한 숫자를 입력해주세요'); return; }
-  state.monthlyGoal = { type: goalMode, value: val };
-  saveState();
-  showToast('목표가 저장됐어요 🎯');
-  renderGoal();
-  renderHome();
-}
-
-// ═══════════════════════════════════════════════
-// SETTINGS
-// ═══════════════════════════════════════════════
-function loadSettingsUI() {
-  document.getElementById('s-name').value = state.profile.name || '';
-  document.getElementById('s-gender').value = state.profile.gender || 'male';
-  document.getElementById('s-weight').value = state.profile.weight || 70;
-  document.getElementById('s-drink-base').value = state.dailyLimit.type || '소주';
-  document.getElementById('s-limit').value = state.dailyLimit.amount || 2;
-}
-
-function saveSettings() {
-  state.profile.name = document.getElementById('s-name').value || '나';
-  state.profile.gender = document.getElementById('s-gender').value;
-  state.profile.weight = parseFloat(document.getElementById('s-weight').value) || 70;
-  state.dailyLimit.type = document.getElementById('s-drink-base').value;
-  state.dailyLimit.amount = parseFloat(document.getElementById('s-limit').value) || 2;
-  saveState();
-  showToast('설정이 저장됐어요 ✅');
-  renderHome();
-}
-
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `masimtable_${getTodayKey()}.json`; a.click();
-}
-
-function clearAllData() {
-  if (!confirm('모든 기록을 삭제할까요? 되돌릴 수 없어요.')) return;
-  state.records = [];
-  state.quoteCache = { date: '', text: '', category: '' };
-  saveState();
-  showToast('초기화 완료');
-  refreshAll();
-}
-
-// ═══════════════════════════════════════════════
-// AI PHOTO — 혼합음주 인식 + 미리보기
-// ═══════════════════════════════════════════════
-async function handlePhoto(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  // 입력 초기화 (같은 파일 재선택 허용)
-  event.target.value = '';
-
-  // 이미지 미리보기
-  const reader0 = new FileReader();
-  reader0.onload = (e) => {
-    document.getElementById('photo-img').src = e.target.result;
-    document.getElementById('photo-preview-img').style.display = 'block';
-  };
-  reader0.readAsDataURL(file);
-
-  const apiKey = document.getElementById('api-key-input').value.trim();
-  if (!apiKey) { showToast('API 키를 먼저 입력해주세요 🔑'); return; }
-
-  document.getElementById('photo-analyzing').style.display = 'block';
-  document.getElementById('photo-result-preview').style.display = 'none';
-
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    const b64 = e.target.result.split(',')[1];
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01'
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 500,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: file.type, data: b64 } },
-              { type: 'text', text: `이 술자리 사진을 분석해서 테이블 위에 있는 모든 술의 종류, 수량, 단위를 파악해주세요.
-빈 병/캔도 포함해서 세어주세요.
-
-술 종류는 반드시 다음 중 하나로: 소주, 맥주, 막걸리, 와인, 위스키, 하이볼, 사케, 칵테일
-단위는 반드시 다음 중 하나로:
-- 소주: "병"
-- 맥주: "캔(500ml)" 또는 "생맥(400ml)"
-- 막걸리: "병(750ml)"
-- 와인: "잔(150ml)" 또는 "병(750ml)"
-- 위스키: "잔(45ml)" 또는 "병(700ml)"
-- 하이볼: "잔(200ml)" 또는 "캔(350ml)"
-
-도수가 병에 적혀있으면 abv에 숫자로 적어주세요(예: 40.0). 모르면 null.
-
-JSON 형식으로만 답해주세요:
-{"drinks": [{"type": "소주", "qty": 3, "unit": "병", "abv": null}, {"type": "맥주", "qty": 5, "unit": "캔(500ml)", "abv": null}]}` }
-            ]
-          }]
-        })
-      });
-      const data = await res.json();
-      const text = data.content?.[0]?.text || '';
-      const clean = text.replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(clean);
-
-      document.getElementById('photo-analyzing').style.display = 'none';
-
-      if (parsed.drinks && Array.isArray(parsed.drinks) && parsed.drinks.length > 0) {
-        // 폼에 자동 반영
-        formState.drinkItems = parsed.drinks
-          .filter(d => DRINK_INFO[d.type])
-          .map(d => {
-            const info = DRINK_INFO[d.type];
-            // unit 문자열로 unitIdx 매핑
-            const unitIdx = info.units.findIndex(u => u.label === d.unit) ?? info.defaultUnit;
-            return {
-              type: d.type,
-              qty: d.qty || 1,
-              unitIdx: unitIdx >= 0 ? unitIdx : info.defaultUnit,
-              customAbv: d.abv != null ? d.abv / 100 : null,
-              showDetail: false
-            };
-          });
-        renderDrinkList();
-        recalcLive();
-
-        // 결과 표시
-        document.getElementById('photo-result-preview').style.display = 'block';
-        document.getElementById('photo-result-text').innerHTML = parsed.drinks.map(d =>
-          `${DRINK_EMOJIS[d.type]||'🍶'} <strong>${d.type}</strong> ${d.qty}${d.unit}${d.abv ? ` (${d.abv}%)` : ''}`
-        ).join('<br>');
+// ══════════════════════════════════════════════
+// AI PHOTO
+// ══════════════════════════════════════════════
+async function handlePhoto(event){
+  const file=event.target.files[0];if(!file)return;event.target.value='';
+  const reader0=new FileReader();reader0.onload=e=>{document.getElementById('photo-img').src=e.target.result;document.getElementById('photo-preview-img').style.display='block'};reader0.readAsDataURL(file);
+  const apiKey=document.getElementById('api-key-input').value.trim();if(!apiKey){showToast('API 키를 먼저 입력해주세요 🔑');return}
+  document.getElementById('photo-analyzing').style.display='block';document.getElementById('photo-result-preview').style.display='none';
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const b64=e.target.result.split(',')[1];
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-opus-4-5',max_tokens:500,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:'이 술자리 사진을 분석해서 술의 종류와 수량을 파악해주세요. 술 종류: 소주,맥주,막걸리,와인,위스키,하이볼,사케,칵테일. JSON만: {"drinks":[{"type":"소주","qty":3,"unit":"병","abv":null}]}'}]}]})});
+      const data=await res.json();const text=data.content?.[0]?.text||'';const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+      document.getElementById('photo-analyzing').style.display='none';
+      if(parsed.drinks&&parsed.drinks.length>0){
+        const items=parsed.drinks.filter(d=>DRINK_INFO[d.type]).map(d=>{const info=DRINK_INFO[d.type];const unitIdx=info.units.findIndex(u=>u.label===d.unit);return{type:d.type,qty:d.qty||1,unitIdx:unitIdx>=0?unitIdx:info.defaultUnit,customAbv:d.abv!=null?d.abv/100:null,showDetail:false}});
+        // 마지막 차수에 반영 (없으면 1차)
+        const rIdx=formState.rounds.length-1;
+        formState.rounds[rIdx].drinkItems.push(...items);
+        renderRoundsList();recalcLive();
+        document.getElementById('photo-result-preview').style.display='block';
+        document.getElementById('photo-result-text').innerHTML=`<div style="margin-bottom:4px;color:var(--text3)">${formState.rounds[rIdx].roundNum}차에 추가됨</div>`+parsed.drinks.map(d=>`${DRINK_EMOJIS[d.type]||'🍶'} <strong>${d.type}</strong> ${d.qty}${d.unit}${d.abv?` (${d.abv}%)`:''}`).join('<br>');
         showToast(`✅ ${parsed.drinks.length}종류 인식 완료!`);
-      } else throw new Error('empty');
-    } catch(e) {
-      document.getElementById('photo-analyzing').style.display = 'none';
-      showToast('인식 실패. 직접 입력해주세요');
-    }
-  };
-  reader.readAsDataURL(file);
+      }else throw new Error('empty');
+    }catch(e){document.getElementById('photo-analyzing').style.display='none';showToast('인식 실패. 직접 입력해주세요')}
+  };reader.readAsDataURL(file);
 }
 
-// ═══════════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════════
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2500);
-}
-
-function refreshAll() {
-  renderHome();
-  renderTodayRecords();
-  renderGoal();
-  renderHistory();
-  loadSettingsUI();
-}
-
-// ═══════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════
-loadState();
-refreshAll();
-renderDrinkList();   // 기록 탭 초기 상태
-loadQuote();
-
-// Reload quote each day
-setInterval(() => {
-  if (state.quoteCache.date !== new Date().toDateString()) loadQuote();
-}, 60000);
+// ══════════════════════════════════════════════
+// UTILS & INIT
+// ══════════════════════════════════════════════
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500)}
+function refreshAll(){renderHome();renderTodayRecords();renderGoal();renderHistory();loadSettingsUI()}
+loadState();refreshAll();renderRoundsList();loadQuote();
+setInterval(()=>{if(state.quoteCache.date!==new Date().toDateString())loadQuote()},60000);
+// BAC는 시간이 지나면 감소하므로 홈이 열려있으면 1분마다 케어/BAC 갱신
+setInterval(()=>{if(document.getElementById('page-home').classList.contains('active'))renderHome()},60000);
 </script>
 </body>
 </html>
